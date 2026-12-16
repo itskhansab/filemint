@@ -13,7 +13,7 @@
 - Languages: English, Urdu, Arabic, Spanish and French. Urdu and Arabic use right-to-left layouts.
 - Platform: Mobile-first, installable Progressive Web App (PWA) with offline app-shell caching
 - Processing: Client-side in the browser tab using modern browser APIs and WebAssembly
-- Privacy: No document upload endpoint, no document storage and no document analytics
+- Privacy: No document upload endpoint, no document storage and no document-content analytics
 
 FileMint is an independent, browser-first toolkit for common document jobs. Every listed tool is fully functional without payment, watermarks, trials or credits.
 
