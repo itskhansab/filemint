@@ -37,9 +37,15 @@ npm run test:visual
 
 Visual checks confirm zero horizontal overflow at 375 to 1440px in LTR and RTL.
 
+## Working with a coding agent
+
+Open the project in your agent and say: "Pull from main and follow the instructions in AGENTS.md." The agent updates the project and installs the [universal working rules](agents/universal.md) for you, next to the personal rules you already have. `npm run setup:agent -- --remove` takes them out again.
+
 ## Brand
 
 The look, motion and words are fixed. Read [AGENTS.md](AGENTS.md) and the [brand folder](brand/README.md) before you change a page. `npm run check:brand` runs before every build and stops it when the code drifts; `npm run test:brand` proves that the check works.
+
+The visual kit is [brand/brand-kit.html](brand/brand-kit.html). Both the site and the kit draw from `src/brand/sheets.ts`. After a change run `npm run build && npm run brand`, and `npm run icons` if the mark changed.
 
 ## Privacy model
 
@@ -53,7 +59,3 @@ All document processing happens in the browser tab. Files are read into memory, 
 - **Word→PDF** renders DOCX through a browser print-style layout; very complex documents may shift slightly.
 - **Unlock PDF** requires the correct password or authorized permission. FileMint cannot recover lost passwords.
 - File size limits (30 to 100 MB) exist because processing uses device memory, not because of a paid tier.
-
-## Brand
-
-Rules are in [brand/BRAND.md](brand/BRAND.md), the visual kit is [brand/brand-kit.html](brand/brand-kit.html). Both the site and the kit draw from `src/brand/sheets.ts`. After a change run `npm run build && npm run brand`, and `npm run icons` if the mark changed.
