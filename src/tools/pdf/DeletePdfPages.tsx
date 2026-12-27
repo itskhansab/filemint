@@ -69,7 +69,7 @@ export default function DeletePdfPages() {
 
       {file && pageCount && (
         <div className="mt-5">
-          <PageGrid pageCount={pageCount} selected={selected} onChange={setSelected} />
+          <PageGrid file={file} remove pageCount={pageCount} selected={selected} onChange={setSelected} />
           {allSelected && (
             <Alert variant="warning" className="mt-3">
               You can’t delete every page. Keep at least one page in the document.

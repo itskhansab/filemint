@@ -161,6 +161,31 @@ export const sheets: Record<string, Sheet> = {
   },
   'protect-pdf': { bg: pine, fold: mint, art: page(24, 34, 72, 98, paper, mint) + rows(34, 118, [52], mint) + lock(60, 74, pine, mint, false) },
   'unlock-pdf': { bg: mint, fold: pine, art: page(24, 34, 72, 98, paper, pine) + rows(34, 118, [52], mint) + lock(60, 74, leaf, paper, true) },
+  'sign-pdf': {
+    bg: blueWash,
+    fold: blue,
+    art:
+      page(20, 34, 80, 108, paper, blueWash) +
+      rows(31, 62, [58, 58, 40], pine, 11) +
+      box(31, 122, 58, 1, pine, 0) +
+      `<path d="M35 117c6-19 13-21 12-10s-7 11-2 2 9-9 8-2 4 4 7-3 5 7 10 1 6-2 14-5" fill="none" stroke="${blue}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` +
+      mv({ x: -44, y: 6 }, `<path d="m84 111 17-29 8 5-17 29-9 5Z" fill="${amber}"/><path d="m84 111 8 5-9 5Z" fill="${pine}"/>`),
+  },
+  'add-page-numbers': {
+    bg: leaf,
+    fold: mint,
+    art: [0, 1, 2]
+      .map((n) => mv({ x: (1 - n) * 16, y: (1 - n) * 12 }, page(14 + n * 16, 34 + n * 13, 58, 78, paper, mint) + rows(22 + n * 16, 58 + n * 13, [42, 42, 28], mint) + `<circle cx="${43 + n * 16}" cy="${98 + n * 13}" r="8.5" fill="${amber}"/>` + word(43 + n * 16, 101.6 + n * 13, String(n + 1), 10, pine, 'middle')))
+      .join(''),
+  },
+  'watermark-pdf': {
+    bg: redWash,
+    fold: red,
+    art:
+      page(20, 34, 80, 108, paper, redWash) +
+      rows(31, 62, [58, 58, 46, 58, 58, 34], pine, 12) +
+      mv({ s: 1.5, r: 14 }, `<g transform="rotate(-34 60 92)">${box(17, 80, 86, 24, 'none', 3, `stroke="${red}" stroke-width="2.6"`)}${word(60, 98, 'DRAFT', 18, red, 'middle')}</g>`),
+  },
   'pdf-to-word': {
     bg: amberWash,
     fold: amber,
@@ -231,6 +256,16 @@ export const sheets: Record<string, Sheet> = {
       checker(16, 44, 8, 8, 11) +
       mv({ x: 40, sx: 0.1 }, `<svg x="16" y="44" width="88" height="88" viewBox="0 0 88 88"><path d="M88 0V88H0Z" fill="none"/><clipPath id="cut"><path d="M88 8V88H8C22 74 30 66 44 58 60 48 74 34 88 8Z"/></clipPath><g clip-path="url(#cut)">${photo(0, 0, 88, 88)}</g></svg>`) +
       word(16, 145, 'PNG', 12, blue),
+  },
+  'heic-to-jpg': {
+    bg: mint,
+    fold: leaf,
+    art:
+      box(30, 30, 60, 102, pine, 9) +
+      mv({ y: 10 }, photo(34, 40, 52, 78, amberWash)) +
+      box(52, 34, 16, 2.4, mint, 1.2) +
+      box(50, 124, 20, 1.8, mint, 0.9) +
+      mv({ x: -18 }, box(62, 98, 46, 22, amber, 3) + word(85, 114, 'JPG', 15, pine, 'middle')),
   },
   'png-to-jpg': { bg: amberWash, fold: blue, art: checker(16, 44, 8, 8, 11) + mv({ x: -40, sx: 0.1 }, photo(16, 44, 88, 88)) + word(16, 145, 'JPG', 12, blue) },
   'webp-converter': {

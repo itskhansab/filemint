@@ -93,7 +93,7 @@ export function HowItWorks() {
                         </SegmentedControlItem>
                       ))}
                     </SegmentedControl>
-                    <p className="mt-3 text-sm leading-normal text-[#52695f] max-sm:hidden [@media(max-height:799px)]:hidden">{t('toolUi.compressionNote')}</p>
+                    <p className="mt-3 text-sm leading-normal text-[#52695f] max-sm:hidden [@media(max-height:799px)]:hidden">{t('toolUi.keepTextOn')}</p>
                   </div>
                   <div>
                     <Progress value={done} className={cn('mb-4 transition-opacity short:hidden', done === 0 && 'opacity-0')} />

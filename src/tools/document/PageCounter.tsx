@@ -107,7 +107,7 @@ export default function PageCounter() {
                     <div className="flex justify-between gap-2">
                       <dt className="text-muted ">Page 1 size</dt>
                       <dd className="font-mono text-sm font-semibold text-ink dark:text-white">
-                        {Math.round(pageSize.width)} × {Math.round(pageSize.height)} pt
+                        <bdi dir="ltr">{Math.round(pageSize.width)} × {Math.round(pageSize.height)} pt</bdi>
                       </dd>
                     </div>
                   )}

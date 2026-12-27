@@ -1,4 +1,4 @@
-import { getExtension } from './utils'
+import { getExtension, stripExtension } from './utils'
 
 export type ImageInfo = {
   width: number
@@ -45,26 +45,22 @@ export function extensionForFormat(format: ImageOutputFormat): string {
   return format === 'jpeg' ? 'jpg' : format
 }
 
-export async function renderImageToBlob(
-  file: File,
-  options: {
-    width?: number
-    height?: number
-    format: ImageOutputFormat
-    quality?: number
-    background?: string
-    rotate?: number
-    flipH?: boolean
-    flipV?: boolean
-  },
-): Promise<{ blob: Blob; width: number; height: number }> {
+type DrawOptions = {
+  width?: number
+  height?: number
+  format: ImageOutputFormat
+  background?: string
+  rotate?: number
+  flipH?: boolean
+  flipV?: boolean
+}
+
+async function drawImage(file: File, options: DrawOptions): Promise<HTMLCanvasElement> {
   const bitmap = await loadImageBitmap(file)
   const rotation = ((options.rotate ?? 0) % 360 + 360) % 360
   const swap = rotation === 90 || rotation === 270
-  const baseWidth = options.width ?? bitmap.width
-  const baseHeight = options.height ?? bitmap.height
-  const width = Math.max(1, Math.round(baseWidth))
-  const height = Math.max(1, Math.round(baseHeight))
+  const width = Math.max(1, Math.round(options.width ?? bitmap.width))
+  const height = Math.max(1, Math.round(options.height ?? bitmap.height))
   const canvas = document.createElement('canvas')
   canvas.width = swap ? height : width
   canvas.height = swap ? width : height
@@ -72,8 +68,9 @@ export async function renderImageToBlob(
   if (!context) throw new Error('Your browser could not create a canvas.')
   context.imageSmoothingEnabled = true
   context.imageSmoothingQuality = 'high'
-  if (options.background && options.format === 'jpeg') {
-    context.fillStyle = options.background
+  // JPG has no transparency. Without a fill, clear areas would turn black.
+  if (options.format === 'jpeg') {
+    context.fillStyle = options.background ?? '#ffffff'
     context.fillRect(0, 0, canvas.width, canvas.height)
   }
   context.save()
@@ -83,8 +80,74 @@ export async function renderImageToBlob(
   context.drawImage(bitmap, -width / 2, -height / 2, width, height)
   context.restore()
   bitmap.close()
+  return canvas
+}
+
+export async function renderImageToBlob(file: File, options: DrawOptions & { quality?: number }): Promise<{ blob: Blob; width: number; height: number }> {
+  const canvas = await drawImage(file, options)
   const blob = await canvasToBlob(canvas, mimeForFormat(options.format), options.quality)
   return { blob, width: canvas.width, height: canvas.height }
+}
+
+/** Finds the best quality that fits under `limit` bytes. When quality alone is not enough, the picture gets smaller too. */
+export async function fitImageToSize(file: File, format: ImageOutputFormat, limit: number): Promise<{ blob: Blob; width: number; height: number; fits: boolean }> {
+  let canvas = await drawImage(file, { format })
+  const { width, height } = canvas
+  let scale = 1
+  for (let round = 0; ; round += 1) {
+    const encode = (quality: number) => canvasToBlob(canvas, mimeForFormat(format), quality)
+    let low = 0.45
+    let best = await encode(low)
+    if (best.size <= limit && format !== 'png') {
+      let high = 0.95
+      for (let step = 0; step < 6; step += 1) {
+        const middle = (low + high) / 2
+        const blob = await encode(middle)
+        if (blob.size <= limit) [low, best] = [middle, blob]
+        else high = middle
+      }
+    }
+    const fits = best.size <= limit
+    if (fits || round === 9 || Math.min(canvas.width, canvas.height) <= 16) return { blob: best, width: canvas.width, height: canvas.height, fits }
+    scale *= Math.max(0.3, Math.min(0.92, Math.sqrt(limit / best.size) * 0.98))
+    canvas = await drawImage(file, { format, width: width * scale, height: height * scale })
+  }
+}
+
+const sourceSizes = new WeakMap<File, number>()
+/** Size of the file the person added. It differs from `file.size` when an iPhone photo was opened as JPG first. */
+export const sourceSize = (file: File) => sourceSizes.get(file) ?? file.size
+
+/** iPhone photos (HEIC) become JPG so every tool can use them. Safari opens them by itself; other browsers load a decoder once. */
+export async function openPhoto(file: File): Promise<File> {
+  if (!/^hei[cf]$/.test(getExtension(file.name)) && !/^image\/hei[cf]/.test(file.type)) return file
+  let blob: Blob
+  try {
+    const bitmap = await createImageBitmap(file)
+    bitmap.close()
+    blob = (await renderImageToBlob(file, { format: 'jpeg', quality: 0.95 })).blob
+  } catch {
+    const { heicTo } = await import('heic-to')
+    blob = await heicTo({ blob: file, type: 'image/jpeg', quality: 0.95 })
+  }
+  const photo = new File([blob], `${stripExtension(file.name)}.jpg`, { type: 'image/jpeg' })
+  sourceSizes.set(photo, file.size)
+  return photo
+}
+
+/** Runs one job on every image. Two files with the same name both survive. */
+export async function eachImage(files: File[], report: (progress: number, message: string) => void, message: string, job: (file: File) => Promise<{ blob: Blob; filename: string }>) {
+  const results: { blob: Blob; filename: string }[] = []
+  const used = new Set<string>()
+  for (const [index, file] of files.entries()) {
+    report(5 + (index / files.length) * 90, files.length > 1 ? `${message} ${index + 1} / ${files.length}` : message)
+    const { blob, filename } = await job(file)
+    let name = filename
+    for (let copy = 2; used.has(name); copy += 1) name = `${stripExtension(filename)}-${copy}.${getExtension(filename)}`
+    used.add(name)
+    results.push({ blob, filename: name })
+  }
+  return results
 }
 
 export async function cropImage(

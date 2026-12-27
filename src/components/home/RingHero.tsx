@@ -16,8 +16,8 @@ import { Sheet } from '../brand/Sheet'
 const COUNT = tools.length * 3
 const STEP = (Math.PI * 2) / COUNT
 const FRONT = Math.PI / 2
-/** 7 shares no factor with 31, so neighbours are never the same kind of file. */
-const toolAt = (index: number) => (((index % COUNT) + COUNT) * 7) % tools.length
+/** 11 shares no factor with 35, so neighbours are never the same kind of file. */
+const toolAt = (index: number) => (((index % COUNT) + COUNT) * 11) % tools.length
 const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle))
 
 export function RingHero() {

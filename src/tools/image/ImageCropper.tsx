@@ -137,7 +137,7 @@ export default function ImageCropper() {
                 <span>{t('toolUi.cropNote')}</span>
                 {pixels && (
                   <span className="font-mono text-sm">
-                    {Math.round(pixels.width)} × {Math.round(pixels.height)} px
+                    <bdi dir="ltr">{Math.round(pixels.width)} × {Math.round(pixels.height)} px</bdi>
                   </span>
                 )}
               </div>
@@ -208,7 +208,7 @@ export default function ImageCropper() {
           ) : (
             <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted ">
-                {pixels ? `${Math.round(pixels.width)} × ${Math.round(pixels.height)} px` : t('toolUi.selectFileFirst')}
+                {pixels ? `\u2066${Math.round(pixels.width)} × ${Math.round(pixels.height)} px\u2069` : t('toolUi.selectFileFirst')}
               </p>
               <Button
                 variant="accent"

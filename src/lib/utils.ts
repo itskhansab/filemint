@@ -9,7 +9,8 @@ export function formatBytes(bytes: number, decimals = 1): string {
   const units = ['B', 'KB', 'MB', 'GB']
   const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
   const value = bytes / 1024 ** index
-  return `${value.toFixed(index === 0 ? 0 : decimals)} ${units[index]}`
+  // The marks keep number and unit in this order inside Arabic and Urdu text.
+  return `\u2066${value.toFixed(index === 0 ? 0 : decimals)} ${units[index]}\u2069`
 }
 
 export function formatNumber(value: number, locale: string): string {

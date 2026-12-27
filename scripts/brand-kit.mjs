@@ -25,7 +25,7 @@ const sheet = (slug, style = '') => `<span class="sheet" style="${style}">${shee
 const symbols = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${slugs.map((s) => sheetSvg(s).replace('<svg ', `<symbol id="s-${s}" `).replace(/<\/svg>$/, '</symbol>')).join('')}</svg>`
 const ring = (rise, radius, w, count = 93) =>
   placeRing(count, 0.4, rise, radius)
-    .map((p) => `<use href="#s-${slugs[(p.index * 7) % slugs.length]}" width="${w}" height="${(w * 4) / 3}" x="${-w / 2}" y="${(-w * 4) / 3}" transform="matrix(${p.matrix.map((n) => n.toFixed(3)).join(' ')})" opacity="${p.fog.toFixed(2)}"/>`)
+    .map((p) => `<use href="#s-${slugs[(p.index * 11) % slugs.length]}" width="${w}" height="${(w * 4) / 3}" x="${-w / 2}" y="${(-w * 4) / 3}" transform="matrix(${p.matrix.map((n) => n.toFixed(3)).join(' ')})" opacity="${p.fog.toFixed(2)}"/>`)
     .join('')
 
 const colours = [
@@ -107,7 +107,7 @@ table{width:100%;border-collapse:collapse}td{padding:14px 16px 14px 0;border-top
 <div class="spec"><small>Label, 600<br>14 px. Nothing below 12 px.</small><span style="font-size:14px;font-weight:600">Page size</span></div>
 <div class="spec"><small>Noto Sans Arabic<br>Urdu and Arabic, no tracking</small><span dir="rtl" style="font:600 clamp(1.8rem,4vw,3rem)/1.5 'Noto Sans Arabic Variable'">تازہ فائلیں، یہیں تیار</span></div></div></section>
 
-<section class="k k-s"><h2>31 sheets, 31 jobs</h2><p class="lead" style="margin-bottom:48px">The only pictures in the product. Each has one ground, one contrasting fold and the job drawn in three or four flat shapes. Point at one: the parts slide in from the before and settle in the after.</p><div class="wall">${slugs.map((s) => `<a href="#sheets" onclick="return false">${sheet(s)}${label(s)}</a>`).join('')}</div>
+<section class="k k-s"><h2>35 sheets, 35 jobs</h2><p class="lead" style="margin-bottom:48px">The only pictures in the product. Each has one ground, one contrasting fold and the job drawn in three or four flat shapes. Point at one: the parts slide in from the before and settle in the after.</p><div class="wall">${slugs.map((s) => `<a href="#sheets" onclick="return false">${sheet(s)}${label(s)}</a>`).join('')}</div>
 <p class="note" style="margin-top:40px;max-width:46em">New tool? Draw on 120 by 160 with 7 px corners. Keep the top right 32 px clear for the fold. Red ground for PDF, blue for photos, amber for documents, green for text and data. Use pine when two of the same ground would touch.</p></section>
 
 <section class="on-pine"><div class="k k-s two"><div><h2>The leaf corner</h2><p class="lead">Two big corners, two small ones, always big at the top left. It turns up on buttons, panels and the header, and it is how you know a screen is ours.</p></div>

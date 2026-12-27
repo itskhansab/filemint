@@ -3,25 +3,30 @@ import { useTranslation } from 'react-i18next'
 import { ImageDown } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, SettingsCard, PreviewFrame } from '../../components/ui/Workbench'
 import { Slider } from '../../components/ui/Controls'
-import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
+import { SizeLimit } from '../../components/tools/SizeLimit'
+import { ImagesSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
 import { Field, Segmented } from '../../components/ui/Field'
 import { ProgressBar } from '../../components/ui/ProgressBar'
-import { ResultCard } from '../../components/ui/ResultCard'
-import { extensionForFormat, guessImageFormat, renderImageToBlob, type ImageOutputFormat } from '../../lib/image'
+import { ImageResults, type ResultFile } from '../../components/ui/ResultCard'
+import { eachImage, extensionForFormat, fitImageToSize, sourceSize, guessImageFormat, renderImageToBlob, type ImageOutputFormat } from '../../lib/image'
 import { useProcess } from '../../lib/useProcess'
 import { formatBytes, stripExtension } from '../../lib/utils'
 
 export default function ImageCompressor() {
   const { t } = useTranslation()
-  const [file, setFile] = useState<File | null>(null)
+  const [files, setFiles] = useState<File[]>([])
+  const file = files[0] ?? null
   const [quality, setQuality] = useState(0.72)
+  /** Largest allowed file in bytes, or null to go by quality. */
+  const [limit, setLimit] = useState<number | null>(null)
+  const [missed, setMissed] = useState(0)
   const [format, setFormat] = useState<ImageOutputFormat>('jpeg')
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [previewSize, setPreviewSize] = useState<number | null>(null)
   const [previewing, setPreviewing] = useState(false)
-  const [result, setResult] = useState<{ blob: Blob; filename: string } | null>(null)
+  const [results, setResults] = useState<ResultFile[] | null>(null)
   const [rejected, setRejected] = useState<string[]>([])
   const process = useProcess()
 
@@ -35,7 +40,7 @@ export default function ImageCompressor() {
     const timer = window.setTimeout(async () => {
       setPreviewing(true)
       try {
-        const { blob } = await renderImageToBlob(file, { format, quality })
+        const { blob } = limit ? await fitImageToSize(file, format, limit) : await renderImageToBlob(file, { format, quality })
         if (cancelled) return
         const url = URL.createObjectURL(blob)
         setPreviewUrl((current) => {
@@ -56,7 +61,7 @@ export default function ImageCompressor() {
       cancelled = true
       window.clearTimeout(timer)
     }
-  }, [file, format, quality])
+  }, [file, format, quality, limit])
 
   useEffect(() => {
     return () => {
@@ -65,8 +70,8 @@ export default function ImageCompressor() {
   }, [previewUrl])
 
   const reset = () => {
-    setFile(null)
-    setResult(null)
+    setFiles([])
+    setResults(null)
     setRejected([])
     setQuality(0.72)
     setFormat('jpeg')
@@ -75,15 +80,18 @@ export default function ImageCompressor() {
 
   const run = async () => {
     if (!file) return
-    setResult(null)
+    setResults(null)
     await process.run(async (report) => {
-      report(15, 'Optimizing image…')
-      const { blob } = await renderImageToBlob(file, { format, quality })
-      report(92, t('common.done'))
-      setResult({
-        blob,
-        filename: `${stripExtension(file.name)}-compressed.${extensionForFormat(format)}`,
+      let missed = 0
+      const made = await eachImage(files, report, t('common.processing'), async (each) => {
+        const { blob, fits } = limit ? await fitImageToSize(each, format, limit) : { ...(await renderImageToBlob(each, { format, quality })), fits: true }
+        if (!fits) missed += 1
+        // Saving again can make an already small file larger. Then the original is the better answer.
+        const keep = guessImageFormat(each) === format && blob.size >= each.size && (!limit || each.size <= limit)
+        return { blob: keep ? each : blob, filename: `${stripExtension(each.name)}-compressed.${extensionForFormat(format)}` }
       })
+      setMissed(missed)
+      setResults(made)
     })
   }
 
@@ -91,13 +99,13 @@ export default function ImageCompressor() {
     <Workbench>
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <WorkbenchSection title={t('common.chooseFile')} icon={<ImageDown className="size-4 text-brand-500" aria-hidden="true" />}>
-          <ImageSource
-            file={file}
-            onFile={(next) => {
-              setFile(next)
-              setResult(null)
+          <ImagesSource
+            files={files}
+            onFiles={(next) => {
+              setFiles(next)
+              setResults(null)
               setRejected([])
-              if (next) setFormat(guessImageFormat(next))
+              if (next[0] && next[0] !== file) setFormat(guessImageFormat(next[0]))
               process.reset()
             }}
             onRejected={setRejected}
@@ -119,7 +127,7 @@ export default function ImageCompressor() {
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <div className="border-t border-line pt-4">
                   <p className="text-sm font-semibold text-muted ">{t('common.originalSize')}</p>
-                  <p className="mt-0.5 text-sm font-semibold text-ink dark:text-white">{formatBytes(file.size)}</p>
+                  <p className="mt-0.5 text-sm font-semibold text-ink dark:text-white">{formatBytes(sourceSize(file))}</p>
                 </div>
                 <div className="border-t border-line pt-4">
                   <p className="text-sm font-semibold text-muted ">{t('common.newSize')}</p>
@@ -141,7 +149,7 @@ export default function ImageCompressor() {
                   value={format}
                   onChange={(value) => {
                     setFormat(value)
-                    setResult(null)
+                    setResults(null)
                   }}
                   label={t('toolUi.outputFormat')}
                   options={[
@@ -151,15 +159,24 @@ export default function ImageCompressor() {
                   ]}
                 />
               </Field>
-              <Field label={`${t('common.quality')} · ${Math.round(quality * 100)}%`} hint={t('toolUi.qualityHint')}>
-                <Slider min={0.15} max={0.95} step={0.05} value={quality} onChange={(next) => {
-                    setQuality(next)
-                    setResult(null)
-                  }} disabled={format === 'png'} />
-              </Field>
-              {format === 'png' && (
+              <SizeLimit
+                value={limit}
+                onChange={(next) => {
+                  setLimit(next)
+                  setResults(null)
+                }}
+              />
+              {limit === null && (
+                <Field label={`${t('common.quality')} · ${Math.round(quality * 100)}%`} hint={t('toolUi.qualityHint')}>
+                  <Slider min={0.15} max={0.95} step={0.05} value={quality} onChange={(next) => {
+                      setQuality(next)
+                      setResults(null)
+                    }} disabled={format === 'png'} />
+                </Field>
+              )}
+              {format === 'png' && limit === null && (
                 <p className="rounded-xl border border-amber-200/70 bg-amber-50/60 p-3 text-sm leading-relaxed text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/[0.06] dark:text-amber-200">
-                  PNG is lossless, so quality has no effect. Choose WebP or JPG for a much smaller file.
+                  {t('toolUi.pngNote')}
                 </p>
               )}
             </div>
@@ -171,8 +188,9 @@ export default function ImageCompressor() {
 
       {file && (
         <div className="mt-5">
-          {result ? (
-            <ResultCard result={result} originalSize={file.size} onReset={reset} preview />
+          {results && missed > 0 && <Alert variant="warning" className="mb-4">{t('toolUi.limitMissedImage')}</Alert>}
+          {results ? (
+            <ImageResults results={results} files={files} onReset={reset} />
           ) : (
             <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted ">{t('toolUi.imageNote')}</p>

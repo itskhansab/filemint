@@ -101,7 +101,7 @@ export default function RotatePdf() {
               </div>
               <p className="mt-2 text-center text-sm text-muted ">{t('toolUi.rotateNote')}</p>
             </div>
-            <PageGrid pageCount={pageCount} selected={selected} onChange={setSelected} />
+            <PageGrid file={file} turn={angle} pageCount={pageCount} selected={selected} onChange={setSelected} />
           </div>
 
           {process.error && <Alert variant="error" className="mt-4">{process.error}</Alert>}

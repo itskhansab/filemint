@@ -23,7 +23,7 @@
   },
   "home": {
     "title": "Archivos frescos, hechos aquí.",
-    "subtitle": "31 herramientas gratis para PDF, imágenes y documentos. Todo ocurre en esta pestaña, así que tus archivos se quedan contigo.",
+    "subtitle": "35 herramientas gratis para PDF, imágenes y documentos. Todo ocurre en esta pestaña, así que tus archivos se quedan contigo.",
     "searchLabel": "Buscar todas las herramientas",
     "searchPlaceholder": "¿Qué necesitas hacer?",
     "addFile": "Añadir archivo",
@@ -277,7 +277,6 @@
     "noTextFound": "No se encontró texto seleccionable. Este PDF puede ser un escaneo; no se incluye OCR.",
     "docxNote": "La conversión DOCX a PDF usa el renderizado del navegador. Los diseños complejos pueden variar ligeramente.",
     "pdfToWordNote": "El texto se extrae a un documento de Word editable. No se conservan imágenes ni diseños complejos.",
-    "compressionNote": "Las páginas se convierten en imágenes. El texto deja de ser seleccionable, pero el archivo pesa mucho menos.",
     "localProcessing": "Procesando localmente: tu archivo permanece en este dispositivo.",
     "downloadReady": "Tu archivo está listo.",
     "downloadReadyMultiple": "{{count}} archivos listos.",
@@ -425,7 +424,56 @@
     "strong": "Fuerte",
     "balanced": "Equilibrado",
     "light": "Ligero",
-    "resolution": "Resolución"
+    "resolution": "Resolución",
+    "openingPhoto": "Abriendo tus fotos…",
+    "dropImages": "Suelta tus imágenes aquí",
+    "addImages": "Añadir más imágenes",
+    "pngNote": "PNG conserva cada píxel, así que la calidad no influye. Elige WebP o JPG para un archivo mucho menor.",
+    "limitMissed": "Es la versión más pequeña que pudimos crear. Aún supera tu límite.",
+    "limitMissedImage": "Algunas imágenes no caben en tu límite. Recibes la versión más pequeña de cada una.",
+    "compressBy": "Comprimir por",
+    "fileSize": "Tamaño del archivo",
+    "maxKb": "Tamaño máximo (KB)",
+    "maxKbHint": "El resultado tendrá este tamaño o menos.",
+    "howSmall": "Cuánto reducir",
+    "keepText": "Mantener el texto seleccionable",
+    "keepTextOn": "Solo se reducen las fotos del interior. El texto y los enlaces se conservan.",
+    "keepTextOff": "Cada página se convierte en una imagen. Es el archivo más pequeño, pero el texto no se puede seleccionar.",
+    "alreadySmall": "Este PDF ya no se puede reducir más así. Recibes el original.",
+    "alreadyFits": "Este PDF ya está por debajo de tu límite. Recibes el original.",
+    "tryWithoutText": "Desactiva «Mantener el texto seleccionable» para reducirlo más.",
+    "numberStyle": "Estilo del número",
+    "firstPage": "Primera página numerada",
+    "startAt": "Empezar a contar en",
+    "textSize": "Tamaño del texto",
+    "position": "Posición",
+    "watermarkSample": "BORRADOR",
+    "watermarkText": "Texto de la marca de agua",
+    "strength": "Intensidad",
+    "slanted": "Inclinado",
+    "straight": "Recto",
+    "inkColor": "Color",
+    "signature": "Tu firma",
+    "everyPageSign": "Ponerla en todas las páginas",
+    "signNote": "Arrastra la firma a su sitio. Se añade una imagen de tu firma, no una firma digital certificada.",
+    "signFirst": "Añade primero tu firma.",
+    "moveSignature": "Firma. Arrástrala o usa las flechas del teclado.",
+    "drawHere": "Firma aquí con el dedo, un lápiz o el ratón.",
+    "yourName": "Tu nombre",
+    "signImageHint": "Un PNG con fondo transparente queda mejor.",
+    "spot": {
+      "top-left": "Arriba a la izquierda",
+      "top-center": "Arriba al centro",
+      "top-right": "Arriba a la derecha",
+      "bottom-left": "Abajo a la izquierda",
+      "bottom-center": "Abajo al centro",
+      "bottom-right": "Abajo a la derecha"
+    },
+    "sign": {
+      "draw": "Dibujar",
+      "type": "Escribir",
+      "image": "Imagen"
+    }
   },
   "tools": {
     "merge-pdf": {
@@ -438,7 +486,7 @@
     },
     "compress-pdf": {
       "name": "Comprimir PDF",
-      "desc": "Reduce mucho el tamaño de un PDF manteniéndolo legible."
+      "desc": "Reduce un PDF o ajústalo a un límite como 200 KB."
     },
     "rotate-pdf": {
       "name": "Girar PDF",
@@ -478,7 +526,7 @@
     },
     "image-compressor": {
       "name": "Compresor de imágenes",
-      "desc": "Reduce el tamaño con vista previa de calidad."
+      "desc": "Reduce fotos por calidad o hasta un límite exacto en KB."
     },
     "image-resizer": {
       "name": "Redimensionar imagen",
@@ -551,6 +599,22 @@
     "csv-viewer": {
       "name": "Visor CSV",
       "desc": "Abre archivos CSV como una tabla clara y buscable."
+    },
+    "sign-pdf": {
+      "name": "Firmar PDF",
+      "desc": "Dibuja, escribe o añade tu firma y colócala en cualquier página."
+    },
+    "add-page-numbers": {
+      "name": "Numerar páginas",
+      "desc": "Numera las páginas de un PDF donde y como quieras."
+    },
+    "watermark-pdf": {
+      "name": "Marca de agua en PDF",
+      "desc": "Imprime tu propio texto en todas las páginas de un PDF."
+    },
+    "heic-to-jpg": {
+      "name": "HEIC a JPG",
+      "desc": "Convierte fotos de iPhone a JPG o PNG, varias a la vez."
     }
   },
   "footer": {
@@ -623,7 +687,7 @@
     "freeTitle": "Gratis significa gratis",
     "freeText": "Todas las herramientas funcionan por completo. Sin marcas de agua, botones premium, créditos ni registro obligatorio.",
     "honestTitle": "Honestidad sobre los límites",
-    "honestText": "La conversión en navegador tiene compromisos. Los diseños DOCX pueden variar, los PDF escaneados necesitan OCR que no incluimos y la compresión convierte páginas en imágenes. Cada herramienta lo explica.",
+    "honestText": "La conversión en navegador tiene compromisos. Los diseños DOCX pueden variar, los PDF escaneados necesitan OCR que no incluimos y el ajuste de PDF más pequeño convierte las páginas en imágenes. Cada herramienta lo explica.",
     "globalTitle": "Para una audiencia global",
     "globalText": "FileMint está en inglés, urdu, árabe, español y francés, con diseños RTL y compatibilidad Unicode. La interfaz es móvil e instalable.",
     "openTitle": "Tecnología web abierta",
@@ -648,7 +712,7 @@
     "q7": "¿Y los PDF escaneados?",
     "a7": "Contienen imágenes, no texto. PDF a Word y el Extractor avisan cuando no hay texto seleccionable. No se incluye OCR.",
     "q8": "¿Cómo funciona la compresión PDF?",
-    "a8": "Convierte cada página en JPEG comprimido y reconstruye el PDF. Reduce el tamaño, pero el resultado es de imagen, no de texto seleccionable.",
+    "a8": "Normalmente solo se guardan de nuevo, más pequeñas, las fotos del PDF, así que el texto sigue siendo seleccionable. Para el archivo más pequeño también puedes convertir cada página en una imagen, pero entonces el texto no se puede seleccionar. Puedes elegir un nivel o escribir un límite como 200 KB.",
     "q9": "¿Pueden recuperar una contraseña PDF?",
     "a9": "No. Proteger PDF usa AES-256 y no guarda contraseñas. Si la pierdes, no podemos recuperar el archivo.",
     "q10": "¿Qué idiomas hay?",

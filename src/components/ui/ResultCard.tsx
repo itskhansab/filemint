@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Download, FileCheck2, RotateCcw } from 'lucide-react'
 import JSZip from 'jszip'
 import { cn, downloadBlob, formatBytes } from '../../lib/utils'
+import { sourceSize } from '../../lib/image'
 import { Button } from './Button'
 import { Mark } from '../brand/Sheet'
 
@@ -182,10 +183,20 @@ export function MultiResultCard({
             </li>
           ))}
           {results.length > 8 && (
-            <li className="px-3 py-2 text-sm font-semibold">+{results.length - 8} more</li>
+            <li className="px-3 py-2 text-sm font-semibold">+{results.length - 8}</li>
           )}
         </ul>
       </div>
     </div>
+  )
+}
+
+/** One image gets the plain result; several get a list and one ZIP. */
+export function ImageResults({ results, files, onReset }: { results: ResultFile[]; files: File[]; onReset: () => void }) {
+  const originalSize = files.reduce((sum, file) => sum + sourceSize(file), 0)
+  return results.length === 1 ? (
+    <ResultCard result={results[0]} originalSize={originalSize} onReset={onReset} preview />
+  ) : (
+    <MultiResultCard results={results} zipName="filemint-images.zip" originalSize={originalSize} onReset={onReset} />
   )
 }

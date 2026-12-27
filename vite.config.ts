@@ -18,7 +18,7 @@ export default defineConfig({
         name: 'FileMint: free file tools',
         short_name: 'FileMint',
         description:
-          '31 free tools for PDFs, images and documents. The work happens in your browser tab, so your files never leave your device.',
+          '35 free tools for PDFs, images and documents. The work happens in your browser tab, so your files never leave your device.',
         theme_color: '#ffffff',
         background_color: '#b9e4cd',
         display: 'standalone',
@@ -41,10 +41,12 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,svg,png,webp,woff2}', 'app.html'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         // share.png is only for link previews.
-        globIgnores: ['images/share.png'],
+        // The iPhone photo decoder is large, so it is kept only after its first use.
+        globIgnores: ['images/share.png', '**/heic-to-*.js'],
         navigateFallback: '/app.html',
         navigateFallbackDenylist: [/\.(xml|txt)$/],
         runtimeCaching: [
+          { urlPattern: /\/assets\/heic-to-.*\.js$/, handler: 'CacheFirst', options: { cacheName: 'photo-decoder', expiration: { maxEntries: 1 } } },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'StaleWhileRevalidate',

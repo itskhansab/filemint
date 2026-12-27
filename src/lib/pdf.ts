@@ -1,8 +1,9 @@
 import * as pdfjs from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
-import { PDFDocument, degrees } from '@cantoo/pdf-lib'
+import { PDFArray, PDFDocument, PDFName, PDFNumber, PDFRawStream, degrees } from '@cantoo/pdf-lib'
 import JSZip from 'jszip'
 import { Document, Packer, Paragraph, TextRun, PageBreak } from 'docx'
+import { canvasToBlob } from './image'
 import { getExtension, stripExtension } from './utils'
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
@@ -50,11 +51,11 @@ export async function renderPdfPageToCanvas(
   pageNumber: number,
   scale: number,
   onProgress?: (fraction: number) => void,
+  ratio = Math.min(window.devicePixelRatio || 1, 2),
 ): Promise<HTMLCanvasElement> {
   const page = await pdfDocument.getPage(pageNumber)
   const viewport = page.getViewport({ scale })
   const canvas = globalThis.document.createElement('canvas')
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
   canvas.width = Math.max(1, Math.floor(viewport.width * ratio))
   canvas.height = Math.max(1, Math.floor(viewport.height * ratio))
   const renderTask = page.render({
@@ -279,7 +280,7 @@ export async function pdfToImages(
   const document = await loadPdfJs(data)
   const outputs: PdfImageOutput[] = []
   for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
-    const canvas = await renderPdfPageToCanvas(document, pageNumber, options.scale)
+    const canvas = await renderPdfPageToCanvas(document, pageNumber, options.scale, undefined, 1)
     const mime = options.format === 'png' ? 'image/png' : 'image/jpeg'
     const blob = await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(
@@ -301,33 +302,127 @@ export async function pdfToImages(
   return outputs
 }
 
+type Report = (fraction: number, message: string) => void
+type PictureLevel = { quality: number; side: number }
+
+/** Saves the photos inside a PDF again, smaller. Text, links and drawings are not touched. */
+async function shrinkPictures(data: ArrayBuffer, level: PictureLevel, onProgress?: Report): Promise<Uint8Array> {
+  const document = await PDFDocument.load(data, { updateMetadata: false })
+  const { context } = document
+  const name = (value: string) => PDFName.of(value)
+  const pictures = context.enumerateIndirectObjects().filter(
+    (entry): entry is [(typeof entry)[0], PDFRawStream] => entry[1] instanceof PDFRawStream && entry[1].dict.lookup(name('Subtype')) === name('Image'),
+  )
+  for (const [index, [ref, stream]] of pictures.entries()) {
+    onProgress?.((index + 1) / pictures.length, `Picture ${index + 1} of ${pictures.length}`)
+    const { dict } = stream
+    const listed = dict.lookup(name('Filter'))
+    const filter = listed instanceof PDFArray && listed.size() === 1 ? listed.lookup(0) : listed
+    // Only plain JPG photos are safe to save again. Print colors and masks depend on the exact bytes.
+    if (filter !== name('DCTDecode') || dict.has(name('Decode')) || dict.has(name('Mask'))) continue
+    const space = dict.lookup(name('ColorSpace'))
+    const profile = space instanceof PDFArray && space.lookup(0) === name('ICCBased') ? space.lookup(1) : null
+    const channels = profile instanceof PDFRawStream ? profile.dict.lookup(name('N')) : null
+    const plain = space === name('DeviceRGB') || space === name('DeviceGray') || (channels instanceof PDFNumber && channels.asNumber() !== 4)
+    if (!plain) continue
+    try {
+      const bitmap = await createImageBitmap(new Blob([new Uint8Array(stream.getContents())], { type: 'image/jpeg' }), { imageOrientation: 'none' })
+      const scale = Math.min(1, level.side / Math.max(bitmap.width, bitmap.height))
+      const canvas = globalThis.document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+      const brush = canvas.getContext('2d')
+      if (!brush) throw new Error('Canvas is unavailable.')
+      brush.imageSmoothingQuality = 'high'
+      brush.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+      bitmap.close()
+      const bytes = new Uint8Array(await (await canvasToBlob(canvas, 'image/jpeg', level.quality)).arrayBuffer())
+      if (bytes.length >= stream.getContentsSize()) continue
+      const next = dict.clone(context)
+      next.set(name('Width'), PDFNumber.of(canvas.width))
+      next.set(name('Height'), PDFNumber.of(canvas.height))
+      next.set(name('ColorSpace'), name('DeviceRGB'))
+      next.set(name('BitsPerComponent'), PDFNumber.of(8))
+      next.set(name('Filter'), name('DCTDecode'))
+      next.delete(name('DecodeParms'))
+      context.assign(ref, PDFRawStream.of(next, bytes))
+    } catch {
+      // A picture the browser cannot read stays exactly as it was.
+    }
+  }
+  return document.save()
+}
+
+/** Redraws every page as one picture. Smallest result, but text can no longer be selected. */
+async function redrawPages(data: ArrayBuffer, level: { quality: number; scale: number }, onProgress?: Report): Promise<Uint8Array> {
+  // pdf.js takes ownership of the bytes it is given, and this can run more than once on the same file.
+  const source = await loadPdfJs(data.slice(0))
+  try {
+    const output = await PDFDocument.create()
+    output.setProducer('FileMint')
+    output.setCreator('FileMint')
+    for (let pageNumber = 1; pageNumber <= source.numPages; pageNumber += 1) {
+      const canvas = await renderPdfPageToCanvas(source, pageNumber, level.scale, undefined, 1)
+      const jpeg = await output.embedJpg(await (await canvasToBlob(canvas, 'image/jpeg', level.quality)).arrayBuffer())
+      const { width, height } = (await source.getPage(pageNumber)).getViewport({ scale: 1 })
+      output.addPage([width, height]).drawImage(jpeg, { x: 0, y: 0, width, height })
+      canvas.width = 0
+      canvas.height = 0
+      onProgress?.(pageNumber / source.numPages, `Compressing page ${pageNumber} of ${source.numPages}`)
+    }
+    return await output.save()
+  } finally {
+    await source.destroy()
+  }
+}
+
+/** From the best looking to the smallest. */
+const pictureLevels: PictureLevel[] = [
+  { quality: 0.82, side: 2200 },
+  { quality: 0.72, side: 1800 },
+  { quality: 0.62, side: 1500 },
+  { quality: 0.5, side: 1200 },
+  { quality: 0.4, side: 900 },
+  { quality: 0.3, side: 640 },
+]
+const pageLevels = [2.4, 2, 1.7, 1.4, 1.2, 1, 0.85, 0.7].map((scale, index) => ({ scale, quality: 0.8 - index * 0.06 }))
+const presets = {
+  strong: { pictures: pictureLevels[4], pages: { quality: 0.4, scale: 1.1 } },
+  balanced: { pictures: pictureLevels[2], pages: { quality: 0.65, scale: 1.4 } },
+  light: { pictures: pictureLevels[0], pages: { quality: 0.82, scale: 1.8 } },
+}
+export type CompressPreset = keyof typeof presets
+
+/** Compresses by preset, or until the file fits under `limit` bytes. Never returns a file larger than the original. */
 export async function compressPdf(
   data: ArrayBuffer,
-  options: { quality: number; scale: number },
-  onProgress?: (fraction: number, message: string) => void,
-): Promise<Blob> {
-  const source = await loadPdfJs(data)
-  const output = await PDFDocument.create()
-  output.setProducer('FileMint')
-  output.setCreator('FileMint')
-  for (let pageNumber = 1; pageNumber <= source.numPages; pageNumber += 1) {
-    const canvas = await renderPdfPageToCanvas(source, pageNumber, options.scale)
-    const blob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(
-        (result) => (result ? resolve(result) : reject(new Error('Could not compress this page.'))),
-        'image/jpeg',
-        options.quality,
-      )
-    })
-    const jpeg = await output.embedJpg(await blob.arrayBuffer())
-    const pdfPage = output.addPage([canvas.width * 0.75, canvas.height * 0.75])
-    pdfPage.drawImage(jpeg, { x: 0, y: 0, width: pdfPage.getWidth(), height: pdfPage.getHeight() })
-    canvas.width = 0
-    canvas.height = 0
-    onProgress?.(pageNumber / source.numPages, `Compressing page ${pageNumber} of ${source.numPages}`)
+  options: { keepText: boolean } & ({ preset: CompressPreset } | { limit: number }),
+  onProgress?: Report,
+): Promise<{ blob: Blob; smaller: boolean; fits: boolean }> {
+  const limit = 'limit' in options ? options.limit : Infinity
+  let best: Uint8Array = new Uint8Array(data)
+  if ('preset' in options) {
+    const preset = presets[options.preset]
+    const bytes = options.keepText ? await shrinkPictures(data, preset.pictures, onProgress) : await redrawPages(data, preset.pages, onProgress)
+    if (bytes.length < best.length) best = bytes
+  } else if (data.byteLength > limit) {
+    // Look for the best looking level that fits, halving the choices each time.
+    const levels = options.keepText ? pictureLevels.map((level) => () => shrinkPictures(data, level, onProgress)) : pageLevels.map((level) => () => redrawPages(data, level, onProgress))
+    let low = 0
+    let high = levels.length - 1
+    let fitting: Uint8Array | null = null
+    while (low <= high) {
+      const middle = (low + high) >> 1
+      const bytes = await levels[middle]()
+      if (bytes.length < best.length && bytes.length > limit) best = bytes
+      if (bytes.length <= limit) {
+        fitting = bytes
+        high = middle - 1
+      } else low = middle + 1
+    }
+    if (fitting) best = fitting
   }
-  await source.destroy()
-  return new Blob([await output.save()], { type: 'application/pdf' })
+  return { blob: new Blob([new Uint8Array(best)], { type: 'application/pdf' }), smaller: best.length < data.byteLength, fits: best.length <= limit }
 }
 
 export async function imagesToPdf(

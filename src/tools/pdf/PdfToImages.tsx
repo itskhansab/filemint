@@ -18,7 +18,7 @@ export default function PdfToImages() {
   const { t } = useTranslation()
   const [file, setFile] = useState<File | null>(null)
   const [format, setFormat] = useState<'png' | 'jpeg'>('png')
-  const [scale, setScale] = useState<'1' | '1.5' | '2'>('1.5')
+  const [scale, setScale] = useState<'1' | '1.5' | '2' | '4.1667'>('1.5')
   const [quality, setQuality] = useState(0.9)
   const [results, setResults] = useState<ResultFile[]>([])
   const [rejected, setRejected] = useState<string[]>([])
@@ -80,15 +80,16 @@ export default function PdfToImages() {
                 ]}
               />
             </Field>
-            <Field label="Resolution">
+            <Field label={t('toolUi.resolution')}>
               <Segmented
                 value={scale}
                 onChange={setScale}
-                label="Resolution"
+                label={t('toolUi.resolution')}
                 options={[
-                  { value: '1', label: '1×' },
-                  { value: '1.5', label: '1.5×' },
-                  { value: '2', label: '2×' },
+                  { value: '1', label: '72 DPI' },
+                  { value: '1.5', label: '108 DPI' },
+                  { value: '2', label: '144 DPI' },
+                  { value: '4.1667', label: '300 DPI' },
                 ]}
               />
             </Field>
@@ -118,7 +119,7 @@ export default function PdfToImages() {
           ) : (
             <div className="border-t border-line pt-4 mt-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted ">
-                {pageCount ? `${pageCount} ${t('common.pages').toLowerCase()}` : ''} · {format.toUpperCase()} · {scale}×
+                {pageCount ? `${pageCount} ${t('common.pages').toLowerCase()}` : ''} · {format.toUpperCase()} · {Math.round(Number(scale) * 72)} DPI
               </p>
               <Button
                 variant="accent"

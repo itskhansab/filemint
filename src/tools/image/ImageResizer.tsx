@@ -3,16 +3,17 @@ import { useTranslation } from 'react-i18next'
 import { Link2, Link2Off, Maximize2 } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, SettingsCard, PreviewFrame } from '../../components/ui/Workbench'
 import { Checkbox } from '../../components/ui/Controls'
-import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
+import { ImagesSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
 import { Field, Segmented, Stat } from '../../components/ui/Field'
 import { ProgressBar } from '../../components/ui/ProgressBar'
-import { ResultCard } from '../../components/ui/ResultCard'
+import { ImageResults, type ResultFile } from '../../components/ui/ResultCard'
 import {
   extensionForFormat,
   getImageDimensions,
   guessImageFormat,
+  eachImage,
   renderImageToBlob,
 } from '../../lib/image'
 import { useProcess } from '../../lib/useProcess'
@@ -20,12 +21,13 @@ import { formatBytes, stripExtension } from '../../lib/utils'
 
 export default function ImageResizer() {
   const { t } = useTranslation()
-  const [file, setFile] = useState<File | null>(null)
+  const [files, setFiles] = useState<File[]>([])
+  const file = files[0] ?? null
   const [natural, setNatural] = useState<{ width: number; height: number } | null>(null)
   const [width, setWidth] = useState(1920)
   const [height, setHeight] = useState(1080)
   const [lockAspect, setLockAspect] = useState(true)
-  const [result, setResult] = useState<{ blob: Blob; filename: string } | null>(null)
+  const [results, setResults] = useState<ResultFile[] | null>(null)
   const [rejected, setRejected] = useState<string[]>([])
   const process = useProcess()
 
@@ -54,14 +56,14 @@ export default function ImageResizer() {
     const value = Math.max(1, Math.min(12000, Math.round(next) || 1))
     setWidth(value)
     if (lockAspect) setHeight(Math.max(1, Math.round(value / ratio)))
-    setResult(null)
+    setResults(null)
   }
 
   const changeHeight = (next: number) => {
     const value = Math.max(1, Math.min(12000, Math.round(next) || 1))
     setHeight(value)
     if (lockAspect) setWidth(Math.max(1, Math.round(value * ratio)))
-    setResult(null)
+    setResults(null)
   }
 
   const applyScale = (percent: number) => {
@@ -69,35 +71,33 @@ export default function ImageResizer() {
     const nextWidth = Math.max(1, Math.round((natural.width * percent) / 100))
     setWidth(nextWidth)
     setHeight(Math.max(1, Math.round(nextWidth / ratio)))
-    setResult(null)
+    setResults(null)
   }
 
   const outputFormat = useMemo(() => (file ? guessImageFormat(file) : 'jpeg'), [file])
   const scalePercent = natural ? Math.round((width / natural.width) * 100) : 100
 
   const reset = () => {
-    setFile(null)
-    setResult(null)
+    setFiles([])
+    setResults(null)
     setRejected([])
     process.reset()
   }
 
   const run = async () => {
     if (!file) return
-    setResult(null)
+    setResults(null)
     await process.run(async (report) => {
-      report(18, t('common.processing'))
-      const { blob } = await renderImageToBlob(file, {
-        width,
-        height,
-        format: outputFormat,
-        quality: 0.92,
-      })
-      report(94, t('common.done'))
-      setResult({
-        blob,
-        filename: `${stripExtension(file.name)}-${width}x${height}.${extensionForFormat(outputFormat)}`,
-      })
+      setResults(
+        await eachImage(files, report, t('common.processing'), async (each) => {
+          const size = files.length > 1 && lockAspect ? await getImageDimensions(each) : null
+          // Every picture gets the same width. Its height follows its own shape.
+          const tall = size ? Math.max(1, Math.round((width * size.height) / size.width)) : height
+          const format = guessImageFormat(each)
+          const { blob } = await renderImageToBlob(each, { width, height: tall, format, quality: 0.92 })
+          return { blob, filename: `${stripExtension(each.name)}-${width}x${tall}.${extensionForFormat(format)}` }
+        }),
+      )
     })
   }
 
@@ -105,11 +105,11 @@ export default function ImageResizer() {
     <Workbench>
       <div className="grid gap-6 lg:grid-cols-[1fr_310px]">
         <WorkbenchSection title={t('common.chooseFile')} icon={<Maximize2 className="size-4 text-brand-500" aria-hidden="true" />}>
-          <ImageSource
-            file={file}
-            onFile={(next) => {
-              setFile(next)
-              setResult(null)
+          <ImagesSource
+            files={files}
+            onFiles={(next) => {
+              setFiles(next)
+              setResults(null)
               setRejected([])
               process.reset()
             }}
@@ -123,10 +123,10 @@ export default function ImageResizer() {
                 <div className="flex flex-col items-center gap-2 text-center">
                   <Maximize2 className="size-8 text-brand-400" aria-hidden="true" />
                   <p className="font-display text-2xl font-semibold tracking-tight text-ink dark:text-white">
-                    {width} × {height} px
+                    <bdi dir="ltr">{width} × {height} px</bdi>
                   </p>
                   <p className="text-sm text-muted ">
-                    {natural ? `${natural.width} × ${natural.height} px ${t('toolUi.original').toLowerCase()}` : t('common.loading')}
+                    {natural ? `\u2066${natural.width} × ${natural.height} px\u2069 ${t('toolUi.original').toLowerCase()}` : t('common.loading')}
                   </p>
                 </div>
               </PreviewFrame>
@@ -216,12 +216,12 @@ export default function ImageResizer() {
 
       {file && (
         <div className="mt-5">
-          {result ? (
-            <ResultCard result={result} originalSize={file.size} onReset={reset} preview />
+          {results ? (
+            <ImageResults results={results} files={files} onReset={reset} />
           ) : (
             <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted ">
-                {width} × {height} px · {outputFormat.toUpperCase()}
+                <bdi dir="ltr">{width} × {height} px</bdi> · {outputFormat.toUpperCase()}
               </p>
               <Button
                 variant="accent"

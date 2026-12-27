@@ -89,7 +89,7 @@ async function zipEntries(file) {
 }
 
 // --- Homepage / shell -------------------------------------------------------
-await test('Homepage renders hero, 31 tools and search', async () => {
+await test('Homepage renders hero, 35 tools and search', async () => {
   await page.goto(BASE, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { level: 1 }).waitFor()
   const heading = await page.getByRole('heading', { level: 1 }).innerText()
@@ -99,7 +99,7 @@ await test('Homepage renders hero, 31 tools and search', async () => {
   const slugs = await page.evaluate(() =>
     Array.from(new Set(Array.from(document.querySelectorAll('a[href^="/tools/"]')).map((a) => a.getAttribute('href')))),
   )
-  if (slugs.length < 31) throw new Error(`only ${slugs.length} unique tool links`)
+  if (slugs.length < 35) throw new Error(`only ${slugs.length} unique tool links`)
   const search = page.getByLabel('Search all tools')
   await search.fill('compress pdf')
   await search.press('Enter')
@@ -583,6 +583,146 @@ await test('CSV Viewer', async () => {
   const rows = await page.locator('tbody tr').count()
   if (rows !== 3) throw new Error(`expected 3 rows, got ${rows}`)
   return `${rows} rows parsed`
+})
+
+const pdfText = (file) => execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8' })
+const size = (file) => fs.statSync(file).size
+async function chooseSize(kb) {
+  await page.getByRole('radio', { name: 'File size' }).click()
+  await page.locator('#size-limit').fill(String(kb))
+}
+/** Darkest pixel of a part of a page as a reader shows it. Shares of the page: left, top, width, height. */
+function darkest(file, pageNumber, [left, top, width, height]) {
+  const picture = `${file}-${pageNumber}`
+  execFileSync('pdftoppm', ['-r', '50', '-f', String(pageNumber), '-l', String(pageNumber), '-singlefile', '-png', file, picture])
+  const [w, h] = execFileSync('identify', ['-format', '%w %h', `${picture}.png`], { encoding: 'utf8' }).split(' ').map(Number)
+  const crop = `${Math.round(w * width)}x${Math.round(h * height)}+${Math.round(w * left)}+${Math.round(h * top)}`
+  return Number(execFileSync('magick', [`${picture}.png`, '-crop', crop, '-colorspace', 'gray', '-format', '%[fx:minima]', 'info:'], { encoding: 'utf8' }))
+}
+
+await test('Compress PDF to 200 KB keeps text and page size', async () => {
+  await openTool('compress-pdf')
+  await setFiles(sample('photo.pdf'))
+  await chooseSize(200)
+  await processAndWait()
+  const file = await saveDownload()
+  if (size(file) > 200000) throw new Error(`${size(file)} bytes`)
+  if (!pdfText(file).includes('Selectable words')) throw new Error('text was lost')
+  const { width, height } = (await PDFDocument.load(fs.readFileSync(file))).getPage(0).getSize()
+  if (width !== 595 || height !== 842) throw new Error(`page became ${width}x${height}`)
+  return `${size(sample('photo.pdf'))} to ${size(file)} bytes`
+})
+
+await test('Compress PDF as pictures keeps page size', async () => {
+  await openTool('compress-pdf')
+  await setFiles(sample('photo.pdf'))
+  await page.getByRole('switch', { name: 'Keep text selectable' }).click()
+  await chooseSize(100)
+  await processAndWait()
+  const file = await saveDownload()
+  const { width, height } = (await PDFDocument.load(fs.readFileSync(file))).getPage(0).getSize()
+  if (size(file) > 100000 || pdfText(file).trim() || Math.round(width) !== 595 || Math.round(height) !== 842) throw new Error(`${size(file)} bytes, ${width}x${height}`)
+  return `${size(file)} bytes`
+})
+
+await test('Compress PDF never returns a larger file', async () => {
+  await openTool('compress-pdf')
+  await setFiles(sample('sample-a.pdf'))
+  await processAndWait()
+  const file = await saveDownload()
+  if (size(file) > size(sample('sample-a.pdf'))) throw new Error(`${size(file)} bytes`)
+  return `${size(file)} bytes`
+})
+
+await test('Image Compressor: many images under 50 KB in one ZIP', async () => {
+  await openTool('image-compressor')
+  await setFiles(['photo.jpg', 'photo.png', 'large.jpg'].map(sample))
+  await chooseSize(50)
+  await processAndWait()
+  const zip = await JSZip.loadAsync(fs.readFileSync(await saveDownload('Download ZIP')))
+  const sizes = await Promise.all(Object.values(zip.files).map(async (entry) => (await entry.async('nodebuffer')).length))
+  if (sizes.length !== 3 || sizes.some((bytes) => bytes > 50000)) throw new Error(sizes.join(', '))
+  return sizes.join(', ')
+})
+
+await test('PNG to JPG: transparent areas become white', async () => {
+  const clear = sample('clear.png')
+  execFileSync('magick', ['-size', '80x80', 'xc:none', clear])
+  await openTool('image-compressor')
+  await setFiles(clear)
+  await page.getByRole('radio', { name: 'JPG', exact: true }).click()
+  await processAndWait()
+  const color = execFileSync('magick', [await saveDownload(), '-format', '%[fx:mean]', 'info:'], { encoding: 'utf8' })
+  if (Number(color) < 0.99) throw new Error(`brightness ${color}`)
+  return 'white'
+})
+
+await test('HEIC to JPG', async () => {
+  if (!fs.existsSync(sample('iphone.heic'))) return 'skipped'
+  await openTool('heic-to-jpg')
+  await setFiles(sample('iphone.heic'))
+  await processAndWait()
+  const info = identify(await saveDownload())
+  if (info !== 'JPEG 800x600') throw new Error(info)
+  return info
+})
+
+await test('Add Page Numbers, also on turned pages', async () => {
+  await openTool('add-page-numbers')
+  await setFiles(sample('turned.pdf'))
+  await page.locator('#start-at').fill('5')
+  await page.getByRole('button', { name: 'Bottom right' }).click()
+  await processAndWait()
+  const file = await saveDownload()
+  for (let number = 1; number <= 4; number += 1) {
+    if (darkest(file, number, [0.75, 0.85, 0.25, 0.15]) > 0.7) throw new Error(`no number at the bottom right of page ${number}`)
+    if (darkest(file, number, [0, 0, 0.7, 1]) < 0.99) throw new Error(`stray ink on page ${number}`)
+  }
+  if (!/5[\s\S]*6[\s\S]*7[\s\S]*8/.test(pdfText(file))) throw new Error(pdfText(file))
+  return '5 to 8, bottom right on four directions'
+})
+
+await test('Watermark PDF', async () => {
+  await openTool('watermark-pdf')
+  await setFiles(sample('sample-a.pdf'))
+  await page.locator('#watermark-text').fill('مسودہ')
+  await processAndWait()
+  const file = await saveDownload()
+  if (darkest(file, 3, [0.2, 0.3, 0.6, 0.4]) > 0.95) throw new Error('no mark in the middle of page 3')
+  if (!pdfText(file).includes('sample-a page 3')) throw new Error('text was lost')
+  return 'Urdu text on 3 pages'
+})
+
+await test('Sign PDF: draw, move and place on a turned page', async () => {
+  await openTool('sign-pdf')
+  await setFiles(sample('turned.pdf'))
+  const pad = page.locator('[data-pad]')
+  // A trial click waits until the opening animation no longer covers the pad.
+  await pad.click({ trial: true })
+  const box = await pad.boundingBox()
+  await page.mouse.move(box.x + 60, box.y + 80)
+  await page.mouse.down()
+  for (let step = 0; step < 20; step += 1) await page.mouse.move(box.x + 60 + step * 12, box.y + 80 + (step % 2) * 40)
+  await page.mouse.up()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  const mark = page.getByRole('button', { name: /^Signature\. Drag/ })
+  await mark.focus()
+  for (let step = 0; step < 100; step += 1) await page.keyboard.press('ArrowUp')
+  await processAndWait()
+  const file = await saveDownload()
+  if (darkest(file, 2, [0.55, 0, 0.33, 0.2]) > 0.5) throw new Error('no signature at the top of page 2')
+  if (darkest(file, 2, [0, 0.4, 1, 0.6]) < 0.99 || darkest(file, 1, [0, 0, 1, 1]) < 0.99) throw new Error('signature in the wrong place')
+  return 'page 2, where it was put'
+})
+
+await test('Page pictures in Delete, Extract and Rotate', async () => {
+  for (const slug of ['delete-pdf-pages', 'extract-pdf-pages', 'rotate-pdf']) {
+    await openTool(slug)
+    await setFiles(sample('sample-a.pdf'))
+    if (slug === 'rotate-pdf') await page.getByRole('button', { name: /selected pages/i }).first().click().catch(() => undefined)
+    await page.getByRole('button', { name: 'Page 3', exact: true }).locator('canvas').waitFor({ timeout: 15000 })
+  }
+  return '3 tools'
 })
 
 console.log('\n--- page errors ---')

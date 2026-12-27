@@ -3,23 +3,24 @@ import { useTranslation } from 'react-i18next'
 import { FileImage } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, SettingsCard, PreviewFrame } from '../../components/ui/Workbench'
 import { ColorField, Slider } from '../../components/ui/Controls'
-import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
+import { ImagesSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
 import { Field } from '../../components/ui/Field'
 import { ProgressBar } from '../../components/ui/ProgressBar'
-import { ResultCard } from '../../components/ui/ResultCard'
-import { renderImageToBlob } from '../../lib/image'
+import { ImageResults, type ResultFile } from '../../components/ui/ResultCard'
+import { eachImage, renderImageToBlob } from '../../lib/image'
 import { useProcess } from '../../lib/useProcess'
 import { stripExtension } from '../../lib/utils'
 
 export default function PngToJpg() {
   const { t } = useTranslation()
-  const [file, setFile] = useState<File | null>(null)
+  const [files, setFiles] = useState<File[]>([])
+  const file = files[0] ?? null
   const [quality, setQuality] = useState(0.9)
   const [background, setBackground] = useState('#ffffff')
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [result, setResult] = useState<{ blob: Blob; filename: string } | null>(null)
+  const [results, setResults] = useState<ResultFile[] | null>(null)
   const [rejected, setRejected] = useState<string[]>([])
   const process = useProcess()
 
@@ -55,20 +56,22 @@ export default function PngToJpg() {
   }, [previewUrl])
 
   const reset = () => {
-    setFile(null)
-    setResult(null)
+    setFiles([])
+    setResults(null)
     setRejected([])
     process.reset()
   }
 
   const run = async () => {
     if (!file) return
-    setResult(null)
+    setResults(null)
     await process.run(async (report) => {
-      report(20, t('common.processing'))
-      const { blob } = await renderImageToBlob(file, { format: 'jpeg', quality, background })
-      report(94, t('common.done'))
-      setResult({ blob, filename: `${stripExtension(file.name)}.jpg` })
+      setResults(
+        await eachImage(files, report, t('common.processing'), async (each) => {
+          const { blob } = await renderImageToBlob(each, { format: 'jpeg', quality, background })
+          return { blob, filename: `${stripExtension(each.name)}.jpg` }
+        }),
+      )
     })
   }
 
@@ -76,11 +79,11 @@ export default function PngToJpg() {
     <Workbench>
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <WorkbenchSection title={t('common.chooseFile')} icon={<FileImage className="size-4 text-brand-500" aria-hidden="true" />}>
-          <ImageSource
-            file={file}
-            onFile={(next) => {
-              setFile(next)
-              setResult(null)
+          <ImagesSource
+            files={files}
+            onFiles={(next) => {
+              setFiles(next)
+              setResults(null)
               setRejected([])
               process.reset()
             }}
@@ -108,7 +111,7 @@ export default function PngToJpg() {
               <Field label={`${t('common.quality')} · ${Math.round(quality * 100)}%`} hint={t('toolUi.qualityHint')}>
                 <Slider min={0.4} max={1} step={0.05} value={quality} onChange={(next) => {
                     setQuality(next)
-                    setResult(null)
+                    setResults(null)
                   }} />
               </Field>
               <ColorField label={t('toolUi.background')} value={background} onChange={setBackground} hint="JPG has no transparency, so transparent areas are filled with this color." />
@@ -124,8 +127,8 @@ export default function PngToJpg() {
 
       {file && (
         <div className="mt-5">
-          {result ? (
-            <ResultCard result={result} originalSize={file.size} onReset={reset} preview />
+          {results ? (
+            <ImageResults results={results} files={files} onReset={reset} />
           ) : (
             <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted ">PNG → JPG · quality {Math.round(quality * 100)}%</p>

@@ -67,7 +67,7 @@ export default function ExtractPdfPages() {
 
       {file && pageCount && (
         <div className="mt-5">
-          <PageGrid pageCount={pageCount} selected={selected} onChange={setSelected} />
+          <PageGrid file={file} pageCount={pageCount} selected={selected} onChange={setSelected} />
           {process.error && <Alert variant="error" className="mt-4">{process.error}</Alert>}
           {process.status === 'working' && (
             <ProgressBar value={process.progress} label={process.message || t('toolUi.building')} className="mt-4" />

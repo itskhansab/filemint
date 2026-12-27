@@ -4,8 +4,8 @@ A free, private, all-in-one document toolkit that runs in the browser. No accoun
 
 ## What is included
 
-- **PDF:** merge, split, compress, rotate, delete pages, extract pages, protect (AES-256), unlock, PDF→Word, PDF→Images, Images→PDF, Word→PDF
-- **Image:** compress, resize, convert, JPG→PNG, PNG→JPG, WebP convert, crop, rotate/flip
+- **PDF:** merge, split, compress, rotate, delete pages, extract pages, protect (AES-256), unlock, sign, page numbers, watermark, PDF→Word, PDF→Images, Images→PDF, Word→PDF
+- **Image:** compress (by quality or to a size in KB), resize, convert, HEIC→JPG, JPG→PNG, PNG→JPG, WebP convert, crop, rotate/flip
 - **Document:** text extractor, page counter, text comparison, file format information
 - **Productivity:** QR code, barcode, word counter, character counter, text case converter, JSON formatter, CSV viewer
 - **Platform:** responsive light/dark UI, command-palette search, recent tools, PWA install + offline support, five languages (English, Urdu, Arabic, Spanish, French) with RTL for Urdu/Arabic
@@ -35,7 +35,7 @@ npm run test:e2e
 npm run test:visual
 ```
 
-Latest run: **39/39 functional checks passed**, with zero page or console errors. Visual checks confirm zero horizontal overflow at 375 to 1440px in LTR and RTL.
+Visual checks confirm zero horizontal overflow at 375 to 1440px in LTR and RTL.
 
 ## Privacy model
 
@@ -43,7 +43,8 @@ All document processing happens in the browser tab. Files are read into memory, 
 
 ## Honest limitations
 
-- **Compress PDF** rasterizes each page into a JPEG, so text stops being selectable. Some already-efficient PDFs can grow; the UI warns about this.
+- **Compress PDF** keeps text by default and reduces only the JPEG photos inside. Turning that off redraws each page as one picture, so text stops being selectable. It never returns a larger file.
+- **Sign PDF** adds a picture of a signature, not a certificate-based digital signature.
 - **PDF→Word** extracts selectable text page by page. It does not reconstruct original layout or images, and scanned PDFs need OCR, which is not included.
 - **Word→PDF** renders DOCX through a browser print-style layout; very complex documents may shift slightly.
 - **Unlock PDF** requires the correct password or authorized permission. FileMint cannot recover lost passwords.

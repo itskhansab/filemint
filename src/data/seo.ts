@@ -12,7 +12,7 @@ export type PageMeta = { title: string; description: string }
 const pages: Record<string, PageMeta> = {
   '/': {
     title: 'FileMint: free PDF, image and document tools',
-    description: '31 free tools for PDFs, images and documents. The work happens in your browser tab, so your files never leave your device.',
+    description: '35 free tools for PDFs, images and documents. The work happens in your browser tab, so your files never leave your device.',
   },
   '/privacy': {
     title: 'Privacy: your files stay on your device | FileMint',

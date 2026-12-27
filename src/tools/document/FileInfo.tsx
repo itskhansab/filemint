@@ -184,7 +184,7 @@ export default function FileInfo() {
                     <InfoRow
                       icon={<HardDrive className="size-3.5" />}
                       label={t('toolUi.dimensions')}
-                      value={`${formatNumber(info.dimensions.width, i18n.language)} × ${formatNumber(info.dimensions.height, i18n.language)} px`}
+                      value={`\u2066${formatNumber(info.dimensions.width, i18n.language)} × ${formatNumber(info.dimensions.height, i18n.language)} px\u2069`}
                     />
                   )}
                   {info.pages && (

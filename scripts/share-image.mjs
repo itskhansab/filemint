@@ -21,7 +21,7 @@ await page.evaluate(() => {
   document.body.innerHTML = `<div style="position:fixed;inset:0;z-index:999;overflow:hidden;background:#b9e4cd;color:#12372a;text-align:center">
     <div style="display:inline-flex;align-items:center;gap:12px;margin-top:52px;zoom:1.5">${logo}</div>
     <div class="type-display" style="font-size:84px;margin-top:26px">Fresh files, made right here.</div>
-    <div style="font-size:29px;font-weight:500;margin-top:20px">31 free tools. No account. No uploads.</div>
+    <div style="font-size:29px;font-weight:500;margin-top:20px">35 free tools. No account. No uploads.</div>
     <div style="display:flex;justify-content:center;gap:16px;margin-top:44px">${sheets}</div></div>`
 })
 await page.evaluate(() => document.fonts.ready)
