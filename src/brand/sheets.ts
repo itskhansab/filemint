@@ -1,3 +1,5 @@
+import { photos } from './photos.ts'
+
 /**
  * FileMint's one picture system: every tool is a sheet of paper that shows its own job.
  * Plain SVG strings, so the hero canvas, the pages and the brand kit all draw the same art.
@@ -28,21 +30,48 @@ const mv = ({ x = 0, y = 0, r = 0, s = 1, sx = s, sy = s }: Move, art: string) =
 const box = (x: number, y: number, w: number, h: number, fill: string, r = 3, more = '') =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${more}/>`
 
+/** Printed lines. Each one is set as words of uneven length, with a second, finer line under it when there is room. */
 const rows = (x: number, y: number, widths: number[], fill: string, gap = 11, h = 4) =>
-  widths.map((w, i) => box(x, y + i * gap, w, h, fill, h / 2)).join('')
+  widths
+    .map((w, i) => {
+      const line = (top: number, width: number, height: number, seed: number) => {
+        let art = ''
+        for (let at = 0, n = seed; at < width - 1; n += 1) {
+          const size = Math.min(width - at, 3.5 + ((n * 37) % 8))
+          art += box(x + at, top, Math.round(size * 10) / 10, height, fill, height / 2.4)
+          at += size + 1.5
+        }
+        return art
+      }
+      const fine = gap >= 10 && h <= 4
+      return line(y + i * gap, w, fine ? 2.6 : h * 0.8, i * 5 + x) + (fine && w > 14 ? `<g opacity=".62">${line(y + i * gap + 4.6, w * (0.72 + ((i * 29) % 25) / 100), 1.7, i * 3 + y)}</g>` : '')
+    })
+    .join('')
 
 const word = (x: number, y: number, text: string, size: number, fill: string, anchor = 'start') =>
   `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="${fill}" text-anchor="${anchor}" letter-spacing="${-size * 0.04}">${text}</text>`
 
-/** A small page with a folded corner. */
+/** A small page with a folded corner, a letterhead and a page number. */
 const page = (x: number, y: number, w: number, h: number, fill: string, fold: string, more = '') => {
   const c = w * 0.28
-  return `<path d="M${x + 3} ${y}H${x + w - c}L${x + w} ${y + c}V${y + h - 3}a3 3 0 0 1-3 3H${x + 3}a3 3 0 0 1-3-3V${y + 3}a3 3 0 0 1 3-3Z" fill="${fill}" ${more}/><path d="M${x + w - c} ${y}c0 ${c * 0.7} ${c * 0.3} ${c} ${c} ${c}Z" fill="${fold}"/>`
+  const m = w * 0.13
+  return (
+    `<path d="M${x + 2} ${y}H${x + w - c}L${x + w} ${y + c}V${y + h - 2}a2 2 0 0 1-2 2H${x + 2}a2 2 0 0 1-2-2V${y + 2}a2 2 0 0 1 2-2Z" fill="${fill}" stroke="${pine}" stroke-opacity=".2" stroke-width=".6" ${more}/>` +
+    `<path d="M${x + w - c} ${y}c0 ${c * 0.7} ${c * 0.3} ${c} ${c} ${c}Z" fill="${fold}"/>` +
+    `<g fill="${fold}"><circle cx="${x + m + 1.6}" cy="${y + 8}" r="2.3"/>${box(x + m + 6, y + 6, w * 0.26, 1.7, fold, 0.8)}${box(x + m + 6, y + 9, w * 0.17, 1.2, fold, 0.6)}${box(x + m, y + 14.5, w - c - m, 0.7, fold, 0)}` +
+    `${box(x + m, y + h - 8, w - m * 2, 0.6, fold, 0)}${box(x + w - m - 4, y + h - 5.4, 4, 1.4, fold, 0.6)}${box(x + m, y + h - 5.4, w * 0.2, 1.4, fold, 0.6)}</g>`
+  )
 }
 
-/** A photo: flat sky, sun and two hills. */
-const photo = (x: number, y: number, w: number, h: number, sky: string = blueWash, more = '') =>
-  `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 80 60" preserveAspectRatio="xMidYMid slice" ${more}><rect width="80" height="60" fill="${sky}"/><circle cx="56" cy="19" r="8" fill="${amber}"/><path d="M-10 60 22 24l32 36Z" fill="${leaf}"/><path d="M26 60 54 34l36 26Z" fill="${pine}"/></svg>`
+/** A real photograph, printed with a thin edge. The colour asked for picks the picture. */
+const photo = (x: number, y: number, w: number, h: number, sky: string = blueWash) => {
+  const picture = sky === amberWash ? photos.flowers : sky === redWash ? photos.road : photos.fjord
+  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><image href="${picture}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/><rect x=".3" y=".3" width="${w - 0.6}" height="${h - 0.6}" fill="none" stroke="${pine}" stroke-opacity=".28" stroke-width=".6"/></svg>`
+}
+
+/** Words, each in its own counted box. */
+const tally = (x: number, y: number, words: [string, number][]) =>
+  words.reduce<[string, number]>(([art, at], [text, w]) => [art + box(at, y, w, 13, leaf, 2.4) + word(at + w / 2, y + 9.3, text, 8, paper, 'middle'), at + w + 3], ['', x])[0]
 
 const checker = (x: number, y: number, cols: number, n: number, size: number) =>
   Array.from({ length: cols * n }, (_, i) => {
@@ -57,11 +86,13 @@ const arrow = (x: number, y: number, fill: string, r = 0) =>
 const lock = (x: number, y: number, body: string, key: string, open: boolean) =>
   mv(
     { y: open ? 9 : -9 },
-    `<path d="M${x - 11} ${y + 2}V${y - 9}a11 11 0 0 1 22 0${open ? 'v3' : `V${y + 2}`}" fill="none" stroke="${body}" stroke-width="5" stroke-linecap="round"/>`,
+    `<path d="M${x - 11} ${y + 2}V${y - 9}a11 11 0 0 1 22 0${open ? 'v3' : `V${y + 2}`}" fill="none" stroke="${body}" stroke-width="5.4" stroke-linecap="round"/><path d="M${x - 12.4} ${y}V${y - 9}a12.4 12.4 0 0 1 9-11.9" fill="none" stroke="${key}" stroke-opacity=".55" stroke-width=".9" stroke-linecap="round"/>`,
   ) +
-  box(x - 18, y, 36, 29, body, 5) +
-  `<circle cx="${x}" cy="${y + 12}" r="4" fill="${key}"/>` +
-  box(x - 1.6, y + 13, 3.2, 8, key, 1.6)
+  box(x - 19, y, 38, 31, body, 4) +
+  `<g fill="none" stroke="${key}" stroke-opacity=".5" stroke-width=".7"><rect x="${x - 16.5}" y="${y + 2.5}" width="33" height="26" rx="2.4"/><path d="M${x - 13} ${y + 24.5}h9M${x + 4} ${y + 24.5}h9"/></g>` +
+  [-13.6, 13.6].map((d) => `<circle cx="${x + d}" cy="${y + 5.6}" r="1" fill="${key}" fill-opacity=".7"/>`).join('') +
+  `<circle cx="${x}" cy="${y + 12}" r="6.2" fill="none" stroke="${key}" stroke-width=".9"/><circle cx="${x}" cy="${y + 11}" r="2.7" fill="${key}"/>` +
+  box(x - 1.2, y + 12, 2.4, 5, key, 1)
 
 const qr = () => {
   const n = 13
@@ -186,10 +217,11 @@ export const sheets: Record<string, Sheet> = {
     bg: pine,
     fold: amber,
     art:
-      mv({ x: 20 }, photo(12, 44, 30, 96, redWash) + word(27, 58, 'JPG', 10, pine, 'middle')) +
+      mv({ x: 20 }, photo(12, 44, 30, 96, redWash) + box(12, 44, 30, 15, paper, 0) + word(27, 55, 'JPG', 10, pine, 'middle')) +
       photo(45, 44, 30, 96, blueWash) +
-      word(60, 58, 'PNG', 10, pine, 'middle') +
-      mv({ x: -20 }, photo(78, 44, 30, 96, amberWash) + word(93, 58, 'WebP', 10, pine, 'middle')),
+      box(45, 44, 30, 15, paper, 0) +
+      word(60, 55, 'PNG', 10, pine, 'middle') +
+      mv({ x: -20 }, photo(78, 44, 30, 96, amberWash) + box(78, 44, 30, 15, paper, 0) + word(93, 55, 'WebP', 10, pine, 'middle')),
   },
   'jpg-to-png': {
     bg: blueWash,
@@ -197,11 +229,10 @@ export const sheets: Record<string, Sheet> = {
     art:
       box(16, 44, 88, 88, paper) +
       checker(16, 44, 8, 8, 11) +
-      `<path d="M28 132 58 78l30 54Z" fill="${leaf}"/><path d="M52 132 78 98l26 34Z" fill="${pine}"/>` +
-      mv({ x: -34 }, `<circle cx="80" cy="68" r="11" fill="${amber}"/>`) +
-      word(16, 150, 'PNG', 13, blue),
+      mv({ x: 40, sx: 0.1 }, `<svg x="16" y="44" width="88" height="88" viewBox="0 0 88 88"><path d="M88 0V88H0Z" fill="none"/><clipPath id="cut"><path d="M88 8V88H8C22 74 30 66 44 58 60 48 74 34 88 8Z"/></clipPath><g clip-path="url(#cut)">${photo(0, 0, 88, 88)}</g></svg>`) +
+      word(16, 145, 'PNG', 12, blue),
   },
-  'png-to-jpg': { bg: amberWash, fold: blue, art: checker(16, 44, 8, 8, 11) + mv({ x: -40, sx: 0.1 }, photo(16, 44, 88, 88)) + word(16, 150, 'JPG', 13, blue) },
+  'png-to-jpg': { bg: amberWash, fold: blue, art: checker(16, 44, 8, 8, 11) + mv({ x: -40, sx: 0.1 }, photo(16, 44, 88, 88)) + word(16, 145, 'JPG', 12, blue) },
   'webp-converter': {
     bg: blue,
     fold: amber,
@@ -237,7 +268,7 @@ export const sheets: Record<string, Sheet> = {
   'page-counter': {
     bg: amberWash,
     fold: amber,
-    art: mv({ x: -10, y: -8 }, box(36, 40, 66, 84, amber)) + mv({ x: -5, y: -4 }, box(27, 49, 66, 84, '#edc57c')) + box(18, 58, 66, 84, paper) + word(51, 113, '12', 38, pine, 'middle'),
+    art: mv({ x: -10, y: -8 }, box(36, 40, 66, 84, amber)) + mv({ x: -5, y: -4 }, box(27, 49, 66, 84, '#edc57c')) + box(18, 58, 66, 84, paper) + rows(25, 68, [50, 34], '#e6cf9d', 10) + word(51, 120, '12', 36, pine, 'middle') + box(25, 129, 52, 0.8, '#e6cf9d', 0) + rows(25, 133, [22], '#e6cf9d', 8, 3),
   },
   'text-comparison': {
     bg: paper,
@@ -272,9 +303,9 @@ export const sheets: Record<string, Sheet> = {
     fold: mint,
     art:
       word(16, 80, '248', 44, mint) +
-      mv({ x: -14 }, box(16, 96, 34, 13, leaf, 3) + box(54, 96, 50, 13, leaf, 3)) +
-      mv({ x: 14 }, box(16, 114, 52, 13, leaf, 3) + box(72, 114, 24, 13, leaf, 3)) +
-      box(16, 132, 40, 13, leaf, 3),
+      mv({ x: -14 }, tally(16, 93, [['Every', 31], ['word', 27], ['here', 25]])) +
+      mv({ x: 14 }, tally(16, 109, [['is', 14], ['counted', 41], ['once', 27]])) +
+      tally(16, 125, [['as', 15], ['you', 23], ['type', 25]]),
   },
   'character-counter': {
     bg: mint,
@@ -298,7 +329,7 @@ export const sheets: Record<string, Sheet> = {
   'json-formatter': {
     bg: pine,
     fold: amber,
-    art: word(14, 64, '{', 28, mint) + mv({ x: -16 }, rows(34, 76, [28, 20, 34], mint, 14, 5)) + mv({ x: 14 }, rows(68, 76, [34, 22, 0], amber, 14, 5)) + word(14, 140, '}', 28, mint),
+    art: word(14, 64, '{', 28, mint) + mv({ x: -10 }, [['"name"', '"mint"'], ['"pages"', '24'], ['"size"', '8.4'], ['"tags"', '[ "a" ]'], ['"local"', 'true']].map(([k, v], i) => word(24, 77 + i * 11.5, k, 8.4, mint) + word(62, 77 + i * 11.5, v, 8.4, amber) + word(8, 77 + i * 11.5, String(i + 2), 5.4, '#6f9484')).join('')) + word(14, 140, '}', 28, mint),
   },
   'csv-viewer': {
     bg: leaf,
@@ -321,7 +352,11 @@ const outline = 'M7 0H88L120 32V153a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7V7a7 7 0 0 1 7-
 /** The whole sheet as an SVG string. `font` is an attribute, so page CSS can still replace it. */
 export function sheetSvg(slug: string, attrs = '') {
   const { bg, fold, art } = sheets[slug] ?? sheets['file-info']
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" font-family="Arial, Helvetica, sans-serif" ${attrs}><path d="${outline}" fill="${bg}"/>${art}<path d="M88 0c0 22 10 32 32 32Z" fill="${fold}"/><path d="M7 .6H87.8L119.4 32.2V153a6.4 6.4 0 0 1-6.4 6.4H7A6.4 6.4 0 0 1 .6 153V7A6.4 6.4 0 0 1 7 .6Z" fill="none" stroke="${pine}" stroke-opacity=".14" stroke-width="1.2"/></svg>`
+  const number = String(Object.keys(sheets).indexOf(slug) + 1).padStart(2, '0')
+  // Printer's details: a margin, a sheet number and a crease. They read as texture when small and as print when large.
+  const print = `<g fill="${fold}" font-size="4.6" font-weight="600" letter-spacing=".25"><path d="M9 11.5V9H11.5M9 148.5V151H11.5M111 148.5V151H108.5" fill="none" stroke="${fold}" stroke-width=".7"/><text x="14" y="12.6">FILEMINT</text><text x="14" y="151.4">NO. ${number}</text><text x="106" y="151.4" text-anchor="end">ON DEVICE</text></g>`
+  const crease = `<path d="M91.5 7c1.4 14.5 8 20.6 21.5 21.6" fill="none" stroke="${pine}" stroke-opacity=".22" stroke-width=".7"/>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" font-family="Arial, Helvetica, sans-serif" ${attrs}><path d="${outline}" fill="${bg}"/>${print}${art}<g class="peel"><path d="M88 0c0 22 10 32 32 32Z" fill="${fold}"/>${crease}</g><path d="M7 .6H87.8L119.4 32.2V153a6.4 6.4 0 0 1-6.4 6.4H7A6.4 6.4 0 0 1 .6 153V7A6.4 6.4 0 0 1 7 .6Z" fill="none" stroke="${pine}" stroke-opacity=".14" stroke-width="1.2"/></svg>`
 }
 
 /** The mark, on a 64 grid: a solid page with a mint leaf cut out of it. One colour, the ground shows through. */

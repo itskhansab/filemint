@@ -32,8 +32,28 @@ export function ScrollToHash() {
   return null
 }
 
+/** Tells an `.ink-row` where the pointer crossed its edge, so its ink spreads from there and drains back to where it left. */
+function useInk() {
+  useEffect(() => {
+    const mark = (event: PointerEvent) => {
+      const row = (event.target as Element).closest?.<HTMLElement>('.ink-row')
+      if (!row || row.contains(event.relatedTarget as Node | null)) return
+      const box = row.getBoundingClientRect()
+      row.style.setProperty('--ink-x', `${event.clientX - box.left}px`)
+      row.style.setProperty('--ink-y', `${event.clientY - box.top}px`)
+    }
+    document.addEventListener('pointerover', mark)
+    document.addEventListener('pointerout', mark)
+    return () => {
+      document.removeEventListener('pointerover', mark)
+      document.removeEventListener('pointerout', mark)
+    }
+  }, [])
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
+  useInk()
   return (
     <div id="top" className="flex min-h-screen flex-col">
       <a

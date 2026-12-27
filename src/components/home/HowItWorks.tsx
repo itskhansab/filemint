@@ -7,6 +7,7 @@ import { Button } from '../glass/button'
 import { Progress } from '../glass/progress'
 import { SegmentedControl, SegmentedControlItem } from '../glass/segmented-control'
 import { Sheet } from '../brand/Sheet'
+import { Report } from '../brand/Report'
 
 /** The last screen of this section is covered by the next one, so the story ends before it. */
 const STORY = 0.76
@@ -72,12 +73,13 @@ export function HowItWorks() {
                 <span className="font-display text-xl font-medium tracking-[-0.03em]">{t('tools.compress-pdf.name')}</span>
               </div>
               <div className="grid h-[clamp(232px,32svh,320px)] short:h-[200px] *:[grid-area:1/1]">
-                <div className={cn('grid place-items-center rounded-leaf border border-dashed border-brand-600/50 bg-brand-100 transition-opacity duration-300', step !== 0 && 'opacity-0')}>
-                  <div className="grid justify-items-center gap-4">
-                    <div ref={flying} className="w-20 sm:w-28">
-                      <Sheet slug="merge-pdf" />
+                <div className={cn('grid place-items-center overflow-visible rounded-leaf border border-dashed border-brand-600/50 bg-brand-100 transition-opacity duration-300', step !== 0 && 'opacity-0')}>
+                  <div className="grid justify-items-center gap-2.5 py-3">
+                    <div ref={flying} className="aspect-[210/297] h-[clamp(112px,18svh,190px)] outline outline-pine/20 short:h-20">
+                      <Report />
                     </div>
                     <span className="font-medium">{t('home.demoFile')}</span>
+                    <Facts items={['PDF', 'A4', '24', '8.4 MB / 100 MB']} />
                   </div>
                 </div>
                 <div className={cn('flex flex-col justify-between transition-opacity duration-300', step !== 1 && 'opacity-0')}>
@@ -108,6 +110,7 @@ export function HowItWorks() {
                   <p dir="ltr" className="type-display flex rtl:justify-end items-baseline gap-4 text-5xl sm:text-7xl">
                     2.6 MB <span className="text-xl tracking-[-0.03em] text-[#52695f] line-through sm:text-2xl">8.4 MB</span>
                   </p>
+                  <Facts items={['PDF', 'A4', '24', '−69%', '0 KB ↑']} />
                   <Button className="h-12 w-full">
                     <Download />
                     {t('common.download')}
@@ -122,10 +125,23 @@ export function HowItWorks() {
   )
 }
 
+/** What the tool knows about the file, in the short form a person checks. */
+function Facts({ items }: { items: string[] }) {
+  return (
+    <ul dir="ltr" className="flex flex-wrap gap-1.5 text-[13px] font-semibold tabular-nums rtl:justify-end">
+      {items.map((item) => (
+        <li key={item} className="rounded-badge border border-pine/25 bg-white px-2 py-0.5">
+          {item}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function DemoFile({ name, size }: { name: string; size: string }) {
   return (
     <div className="flex items-center gap-3 border-y border-pine/12 py-3">
-      <Sheet slug="merge-pdf" className="w-9" />
+      <span className="w-8 shrink-0 outline outline-pine/20"><Report /></span>
       <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
       <span dir="ltr" className="text-sm text-[#52695f]">{size}</span>
     </div>

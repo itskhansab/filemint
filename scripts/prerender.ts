@@ -3,8 +3,9 @@ import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
 import en from '../src/i18n/locales/en.json'
 import { guides } from '../src/data/guides'
+import { specs } from '../src/data/specs'
 import { CONTENT_UPDATED, SITE_URL, indexablePaths, metaForPath } from '../src/data/seo'
-import { categories, tools } from '../src/data/tools'
+import { categories, jobs, tools } from '../src/data/tools'
 
 /**
  * Writes one real HTML file per page, so crawlers that do not run JavaScript still get the title,
@@ -24,6 +25,7 @@ const infoSections: Record<string, [copy: Record<string, string>, keys: string[]
   '/about': [en.aboutPage, ['why', 'free', 'honest', 'global', 'open']],
   '/terms': [en.termsPage, ['acceptance', 'use', 'warranty', 'liability', 'changes', 'contact']],
 }
+const home = en.home as Record<string, string>
 const faq = en.faqPage as Record<string, string>
 const siteFaq = Array.from({ length: 10 }, (_, i): [string, string] => [faq[`q${i + 1}`] ?? '', faq[`a${i + 1}`] ?? ''])
 
@@ -39,7 +41,7 @@ const toolList = () =>
 
 function body(path: string): string {
   if (path === '/') {
-    return `<h1>${esc(en.home.title)}</h1><p>${esc(en.home.subtitle)}</p><h2>${esc(en.home.insideTitle)}</h2><p>${esc(en.home.insideText)}</p><h2>All tools</h2>${toolList()}<h2>${esc(en.home.faq)}</h2>${questions(siteFaq)}`
+    return `<h1>${esc(en.home.title)}</h1><p>${esc(en.home.subtitle)}</p><h2>${esc(en.home.insideTitle)}</h2><p>${esc(en.home.insideText)}</p><h2>All tools</h2>${toolList()}<h2>${esc(home.jobsTitle)}</h2><ul>${jobs.map((slug, i) => `<li>${esc(home[`job${i + 1}`])}: ${link(`/tools/${slug}`, nameOf(slug))}</li>`).join('')}</ul><h2>${esc(home.anatomyTitle)}</h2><p>${esc(home.anatomyText)}</p>${[1, 2, 3, 4].map((n) => `<h3>${esc(home[`layer${n}`])}</h3><p>${esc(home[`layer${n}Text`])}</p>`).join('')}<h2>${esc(en.home.faq)}</h2>${questions(siteFaq)}`
   }
   if (path === '/faq') return `<h1>${esc(faq.title ?? '')}</h1><p>${esc(faq.intro ?? '')}</p>${questions(siteFaq)}`
   const info = infoSections[path]
@@ -50,11 +52,12 @@ function body(path: string): string {
   }
   const tool = tools.find((item) => path === `/tools/${item.slug}`)
   const guide = tool && guides[tool.slug]
-  if (!tool || !guide) throw new Error(`No page content for ${path}`)
+  const spec = tool && specs[tool.slug]
+  if (!tool || !guide || !spec) throw new Error(`No page content for ${path}`)
   const related = tools.filter((item) => item !== tool && item.categories[0] === tool.categories[0])
   return `<h1>${esc(nameOf(tool.slug))}</h1><p>${esc(descOf(tool.slug))}</p>
-<dl><dt>Accepted formats</dt><dd>${esc(tool.formats)}</dd><dt>Maximum size</dt><dd>${esc(tool.maxSize)}</dd><dt>Price</dt><dd>Free, no account, no watermark</dd></dl>
-<h2>What ${esc(nameOf(tool.slug))} does</h2><p>${esc(guide.answer)}</p><p>${esc(guide.note)}</p>
+<dl><dt>Accepted formats</dt><dd>${esc(tool.formats)}</dd><dt>Maximum size</dt><dd>${esc(tool.maxSize)}</dd><dt>You get</dt><dd>${esc(spec.gives)}</dd><dt>Kept</dt><dd>${esc(spec.keeps)}</dd><dt>Changed</dt><dd>${esc(spec.changes)}</dd><dt>Uploaded</dt><dd>0 bytes</dd><dt>Price</dt><dd>Free, no account, no watermark</dd></dl>
+<h2>What ${esc(nameOf(tool.slug))} does</h2><p>${esc(guide.answer)}</p><h3>Reach for it to</h3><ul>${spec.uses.map((use) => `<li>${esc(use)}</li>`).join('')}</ul><h3>Good to know</h3><p>${esc(guide.note)}</p>
 <h2>How to use it</h2><ol>${guide.steps.map((step) => `<li>${esc(step)}</li>`).join('')}</ol>
 <h2>Common questions</h2>${questions(guide.faqs)}
 <h2>More ${esc(categoryName(tool.categories[0] ?? ''))}</h2><ul>${related.map((item) => `<li>${link(`/tools/${item.slug}`, nameOf(item.slug))}</li>`).join('')}</ul>`

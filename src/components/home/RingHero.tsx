@@ -50,6 +50,8 @@ export function RingHero() {
     places: [] as Place[],
     matches: null as Set<number> | null,
     size: { cx: 0, cy: 0, w: 0, h: 0, radius: 1 },
+    /** The raised ring: its middle, its opening, and how wide it grows as it leaves. */
+    raised: { centre: 0, open: 0, gone: 0 },
   })
 
   const turnTo = (index: number) => {
@@ -87,7 +89,23 @@ export function RingHero() {
     if (reducedMotion()) return
     const state = ring.current
     state.rise = span(pin, 0.1, 0.36)
-    state.pass = span(pin, 0.56, 0.75)
+    state.pass = span(pin, 0.58, 0.92)
+    // The next section waits inside the ring, small but whole. Both grow together until the ring has left the window.
+    // It lies behind the ring, and always a little smaller than the opening.
+    const next = section.current?.nextElementSibling?.querySelector<HTMLElement>('[data-through-ring]')
+    if (next) {
+      const { centre, open, gone } = state.raised
+      const y = centre + Math.min(0, window.innerHeight - 600)
+      const done = state.pass >= 1
+      next.style.visibility = state.pass ? '' : 'hidden'
+      next.style.opacity = String(clamp(state.pass * 12))
+      next.style.transformOrigin = `50% ${y}px`
+      next.style.scale = done ? '' : String(mix(open, gone, state.pass ** 1.6) / gone)
+      // Rows below the window fade out, so nothing is cut off inside the ring.
+      const foot = window.innerHeight * mix(1, 1.4, span(state.pass, 0.75, 1))
+      next.style.maskImage = done ? '' : `linear-gradient(#000 ${foot * 0.8}px, transparent ${foot}px)`
+      section.current!.style.pointerEvents = state.pass ? 'none' : ''
+    }
     const away = span(pin, 0.06, 0.18)
     const inside = span(pin, 0.3, 0.36) * (1 - span(pin, 0.53, 0.59))
     // The promise is inked in word by word, then holds.
@@ -98,7 +116,7 @@ export function RingHero() {
     })
     for (const [element, opacity, y] of [
       [top.current, 1 - away, -40 * away],
-      [preview.current, 1 - away, 0],
+      [preview.current, 1 - span(pin, 0.015, 0.06), 0],
       [promise.current, inside, 0],
     ] as const) {
       if (!element) continue
@@ -121,6 +139,7 @@ export function RingHero() {
     let ratio = 1
     let view = { w: 0, h: 0 }
     let tilt = TILT
+    let haze = '#fff'
     let centre = 0
     let base = { cy: 0, radius: 0, sheet: 0, open: 0 }
 
@@ -134,10 +153,11 @@ export function RingHero() {
       const narrow = w < 700
       const radius = clamp(w * 0.4, 236, 620)
       const sheet = clamp(w * 0.038, 34, 56)
-      const words = (top.current?.offsetTop ?? 0) + (top.current?.offsetHeight ?? 0)
+      const words = (top.current?.offsetTop ?? 0) + (top.current?.offsetHeight ?? 0) + 18
+      haze = getComputedStyle(document.body).backgroundColor
       // Tilt is as steep as the room under the words allows, so the back of the ring never reaches them.
       const room = (h - (narrow ? 40 : 34) - words - sheet) / (radius * 2.1)
-      tilt = Math.asin(clamp(room, 0.12, Math.sin(narrow ? (25 * Math.PI) / 180 : TILT)))
+      tilt = Math.asin(clamp(room, 0.12, Math.sin(w < h ? (38 * Math.PI) / 180 : TILT)))
       const near = 4 / (4 - Math.cos(tilt))
       const drop = Math.sin(tilt) * radius * near
       // A window shorter than the stage pins its lower part, so the raised ring centres in what is left under the bar.
@@ -149,11 +169,17 @@ export function RingHero() {
       const open = narrow ? w * 0.5 - sheet * 0.62 : Math.max(175, Math.min(w, h - 96, seen - 24) * 0.5 - sheet * (4 / 3) - 14)
       // The promise stays inside the open middle of the raised ring.
       promise.current?.style.setProperty('--inside', `${open * 1.5}px`)
+      state.raised = { centre, open, gone: Math.hypot(w / 2, Math.max(centre, h - centre)) * 1.3 }
       base = { cy: h - drop - (narrow ? 40 : 34), radius, sheet, open }
       // The preview sits between the words and the front of the ring, as large as that gap allows.
       const caption = 64
       const bottom = base.cy + drop - sheet * (4 / 3) * near * 1.16 - caption - 12
-      const height = clamp(bottom - words - 12, 96, Math.min(300, h * 0.34))
+      // It hangs inside the ring's opening, clear of the band behind it.
+      const band = base.cy - Math.sin(tilt) * radius * (4 / (4 + Math.cos(tilt)))
+      const space = Math.min(bottom - band - 14, 300, h * 0.34)
+      // Without room for a readable sheet, the tool's name stands alone.
+      const height = space < 72 ? 0 : space
+      if (preview.current) preview.current.style.display = space < 0 ? 'none' : ''
       preview.current?.style.setProperty('--sheet-w', `${height * 0.75}px`)
       preview.current?.style.setProperty('top', `${bottom - height}px`)
     }
@@ -175,7 +201,7 @@ export function RingHero() {
       const spin = state.spin + state.rise * 1.1 + state.pass * 0.5 - (1 - enter) * 1.6
 
       const { w, h } = view
-      const radius = mix(mix(base.radius, base.open, state.rise) * mix(0.12, 1, enter), Math.hypot(w, h) * 1.1, state.pass ** 1.6)
+      const radius = mix(mix(base.radius, base.open, state.rise) * mix(0.12, 1, enter), state.raised.gone, state.pass ** 1.6)
       const cx = w / 2
       const cy = mix(base.cy, centre, state.rise)
       const sheetW = base.sheet * mix(1, 2.6, state.pass)
@@ -198,8 +224,21 @@ export function RingHero() {
         state.lift[place.index] += (wanted - state.lift[place.index]) * Math.min(1, dt * 12)
         const [a, b, c, d, e, f] = place.matrix
         context.setTransform(a * ratio, b * ratio, c * ratio, d * ratio, (cx + e) * ratio, (cy + f) * ratio)
-        context.globalAlpha = place.fog * Math.min(1, enter * 1.5) * (state.matches && !state.matches.has(tool) ? 0.14 : 1)
-        context.drawImage(bitmap, -sheetW / 2, -sheetH * (1 + state.lift[place.index] * 0.2), sheetW, sheetH)
+        const x = -sheetW / 2
+        const y = -sheetH * (1 + state.lift[place.index] * 0.2)
+        context.globalAlpha = Math.min(1, enter * 1.5)
+        context.drawImage(bitmap, x, y, sheetW, sheetH)
+        // Distance is haze on an opaque sheet, so sheets never show through one another.
+        context.globalAlpha *= 1 - place.fog * (state.matches && !state.matches.has(tool) ? 0.14 : 1)
+        if (context.globalAlpha < 0.02) continue
+        context.fillStyle = haze
+        context.beginPath()
+        context.moveTo(x, y)
+        context.lineTo(x + sheetW * 0.734, y)
+        context.lineTo(x + sheetW, y + sheetH * 0.2)
+        context.lineTo(x + sheetW, y + sheetH)
+        context.lineTo(x, y + sheetH)
+        context.fill()
       }
       frame = requestAnimationFrame(draw)
     }
@@ -207,7 +246,11 @@ export function RingHero() {
     const resize = new ResizeObserver(layout)
     resize.observe(element)
     if (top.current) resize.observe(top.current)
-    const visible = new IntersectionObserver(([entry]) => {
+    const theme = new MutationObserver(layout)
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    const visible = new IntersectionObserver((entries) => {
+      // A fast scroll can report leaving and coming back at once. Only the last report is true.
+      const entry = entries[entries.length - 1]
       cancelAnimationFrame(frame)
       if (entry.isIntersecting) frame = requestAnimationFrame(draw)
     })
@@ -218,6 +261,7 @@ export function RingHero() {
     return () => {
       cancelAnimationFrame(frame)
       resize.disconnect()
+      theme.disconnect()
       visible.disconnect()
     }
   }, [])
@@ -268,7 +312,7 @@ export function RingHero() {
   return (
     <section
       ref={section}
-      className="relative h-[420vh] motion-reduce:h-auto"
+      className="relative z-10 h-[420vh] motion-reduce:h-auto"
       onDragOver={(event) => {
         event.preventDefault()
         setDragging(true)
@@ -357,9 +401,21 @@ export function RingHero() {
             )}
             <input ref={fileInput} type="file" className="hidden" onChange={(event) => choose(event.target.files?.[0])} />
           </form>
-          <p className="mt-2.5 h-5 truncate text-sm text-muted" aria-live="polite">
-            {note}
-          </p>
+          <div className="mt-2.5 h-6 overflow-hidden text-sm leading-6 text-muted" aria-live="polite">
+            {note ? (
+              <p className="truncate">{note}</p>
+            ) : (
+              <ul className="pointer-events-auto flex flex-wrap justify-center gap-x-4 [@media(max-height:720px)]:hidden" aria-label={t('home.popular')}>
+                {['merge-pdf', 'compress-pdf', 'pdf-to-word', 'image-compressor', 'qr-code-generator'].map((slug) => (
+                  <li key={slug}>
+                    <Link to={`/tools/${slug}`} className="font-medium underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">
+                      {t(`tools.${slug}.name`)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
 
         <div ref={preview} className="pointer-events-none absolute inset-x-0 z-10 mx-auto flex w-[min(20rem,90vw)] flex-col items-center">

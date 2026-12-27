@@ -1,0 +1,38 @@
+/** The data sheet of each tool: what comes out, what survives, what changes, when to use it and which settings exist. Keep true to the tool. */
+export type Spec = { gives: string; keeps: string; changes: string; uses: [string, string, string]; settings: string[] }
+
+const s = (gives: string, keeps: string, changes: string, uses: Spec['uses'], settings: string[]): Spec => ({ gives, keeps, changes, uses, settings })
+
+export const specs: Record<string, Spec> = {
+  'merge-pdf': s('One PDF', 'Text, images, page sizes', 'Bookmarks are left out', ['Send one application instead of five files', 'Join monthly invoices for your accountant', 'Add a cover page to a report'], ['File order', 'Add more files', 'Remove a file']),
+  'split-pdf': s('A ZIP of PDFs', 'Text, images, page sizes', 'Nothing on the pages', ['Break a long scan into single documents', 'Send each person only their own page', 'Cut a book into chapters'], ['Every page', 'Custom ranges']),
+  'compress-pdf': s('A smaller PDF', 'Look and page size', 'Text becomes part of the image', ['Get a scan under an email limit', 'Upload to a form with a size cap', 'Free space used by old scans'], ['Strong, about 80 DPI', 'Balanced, about 100 DPI', 'Light, about 130 DPI']),
+  'rotate-pdf': s('A turned PDF', 'Text, images, quality', 'Page direction only', ['Fix a scan that came in sideways', 'Turn one wide table upright', 'Flip pages scanned upside down'], ['90 degrees', '180 degrees', '270 degrees', 'All or chosen pages']),
+  'delete-pdf-pages': s('A shorter PDF', 'Every page you leave', 'Chosen pages are gone', ['Drop blank pages from a scan', 'Remove a cover before you forward it', 'Take out pages meant for someone else'], ['Pick page numbers', 'Type ranges']),
+  'extract-pdf-pages': s('One new PDF', 'Text, images, quality', 'Only chosen pages remain', ['Send the signature page of a contract', 'Save one chapter from a manual', 'Pull a single invoice from a batch'], ['Pick page numbers', 'Type ranges']),
+  'protect-pdf': s('A locked PDF', 'Every page as it was', 'A password is needed to open it', ['Email a payslip or bank letter', 'Share a contract draft', 'Store ID scans more safely'], ['Password', 'Printing', 'Copying', 'Editing']),
+  'unlock-pdf': s('A PDF without a password', 'Text, images, quality', 'Password and limits are removed', ['Stop typing a password every month', 'Prepare a statement for merging', 'Print a form you are allowed to print'], ['Current password', 'Permission check']),
+  'pdf-to-word': s('A DOCX file', 'Text and page breaks', 'Images and layout are left out', ['Reuse the text of an old report', 'Update a letter with no source file', 'Quote from a long document'], ['Works without settings']),
+  'pdf-to-images': s('JPG or PNG, zipped', 'Exact look of each page', 'Text becomes pixels', ['Put a page on a slide', 'Share a page in a chat', 'Post a flyer that exists only as PDF'], ['PNG or JPG', '72 DPI', '108 DPI', '144 DPI']),
+  'images-to-pdf': s('One PDF', 'Picture order and proportions', 'Each picture gets a page', ['Send receipts as one file', 'Hand in photographed homework', 'Turn sketches into a portfolio'], ['A4, Letter or image size', 'Orientation', 'Margin', 'Order']),
+  'word-to-pdf': s('An A4 PDF', 'Headings, lists, tables, pictures', 'Text becomes part of the image', ['Send a letter nobody can edit by accident', 'Print from a computer without Word', 'Upload to a portal that asks for PDF'], ['Works without settings']),
+  'image-compressor': s('JPG, WebP or PNG', 'Width and height', 'Fine detail, camera data', ['Meet an upload limit', 'Speed up a web page', 'Send photos on a slow connection'], ['Output format', 'Quality 15 to 95 percent', 'Live size preview']),
+  'image-resizer': s('Exact pixel size', 'Proportions, when locked', 'Number of pixels', ['Fit a form that asks for exact pixels', 'Prepare product photos in one size', 'Shrink a photo before you send it'], ['Width', 'Height', 'Lock proportions', '25, 50 or 75 percent']),
+  'image-converter': s('JPG, PNG or WebP', 'Width and height', 'Format and file size', ['Open a picture an old program rejects', 'Make web images smaller', 'Save a logo with transparency'], ['New format', 'Quality', 'Background color']),
+  'jpg-to-png': s('A lossless PNG', 'Every visible pixel', 'File gets larger', ['Edit a photo without new loss', 'Upload where only PNG is accepted', 'Keep a master copy'], ['Works without settings']),
+  'png-to-jpg': s('A smaller JPG', 'Width and height', 'Transparency is filled', ['Shrink a heavy screenshot', 'Upload where only JPG is accepted', 'Attach a photo saved as PNG'], ['Quality', 'Background color']),
+  'webp-converter': s('WebP, JPG or PNG', 'Width and height', 'Format and file size', ['Open a WebP saved from a website', 'Make site images lighter', 'Use a WebP in an older editor'], ['New format', 'Quality']),
+  'image-cropper': s('Your cropped picture', 'Pixels inside the frame', 'Everything outside is cut', ['Make a square profile picture', 'Fit a photo to a story', 'Cut out a distracting edge'], ['Six ratios', 'Zoom', 'Drag to position', 'Output format']),
+  'image-rotator': s('JPG, PNG or WebP', 'Every part of the picture', 'Direction, saved for good', ['Fix a photo that uploads sideways', 'Mirror a selfie', 'Turn a scanned page upright'], ['Quarter turns', 'Flip sideways', 'Flip upside down', 'Output format']),
+  'text-extractor': s('Plain text or TXT', 'Words and page order', 'Fonts, pictures and layout go', ['Quote from a report', 'Paste a document into notes', 'Search text a program cannot open'], ['Works without settings']),
+  'page-counter': s('Page count and size', 'Your file, untouched', 'Nothing', ['Price a print job', 'Check an assignment length', 'Confirm a scan is complete'], ['Works without settings']),
+  'text-comparison': s('Marked changes', 'Both versions, untouched', 'Nothing', ['See what a client changed', 'Check a new contract version', 'Compare two drafts'], ['Side by side', 'Inline']),
+  'file-info': s('Type, size, SHA-256', 'Your file, untouched', 'Nothing', ['Verify a download', 'Find the real type of a file', 'Check image pixels before upload'], ['Works without settings']),
+  'qr-code-generator': s('PNG or SVG', 'Your content, inside the code', 'Nothing', ['Put a menu link on tables', 'Share guest Wi-Fi', 'Add a link to a printed poster'], ['256 to 2048 pixels', 'Error correction', 'Two colors']),
+  'barcode-generator': s('PNG or SVG', 'Your exact value', 'Check digit is tested', ['Label shelves and boxes', 'Print a retail code you own', 'Test a scanner'], ['Seven formats', 'Height', 'Bar width', 'Two colors']),
+  'word-counter': s('Seven live totals', 'Your text, untouched', 'Nothing', ['Stay inside an essay limit', 'Time a speech', 'Quote a translation job'], ['Counts as you type']),
+  'character-counter': s('Live totals and a limit', 'Your text, untouched', 'Nothing', ['Fit a post or a message', 'Write a page title', 'Check a database field'], ['Your own limit', 'Counts as you type']),
+  'text-case-converter': s('Text in a new case', 'Words and order', 'Capital letters, separators', ['Fix text typed with caps lock', 'Format a headline', 'Name a variable or a file'], ['Ten styles', 'Copy or TXT']),
+  'json-formatter': s('Clean or minified JSON', 'Every key and value', 'Spacing, and order if you sort', ['Read an API response', 'Find a missing comma', 'Shrink a settings file'], ['2 or 4 spaces, or tabs', 'Sort keys', 'Minify']),
+  'csv-viewer': s('A table, or JSON', 'Values exactly as written', 'Nothing in the file', ['Open an export on your phone', 'Find one row in thousands', 'Turn a sheet into JSON'], ['Search', 'Sort by column', 'First row is a header']),
+}

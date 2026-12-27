@@ -71,17 +71,20 @@ export default function ToolPage() {
 
     </div>
 
-    <ToolGuide slug={tool.slug} name={t(tool.nameKey)} formats={tool.formats} />
+    <ToolGuide tool={tool} name={t(tool.nameKey)} />
 
     <div className="container-page">
       <section className="mt-20 sm:mt-28">
         <h2 className="text-2xl font-medium tracking-[-0.035em]">{t('toolPage.related')}</h2>
-        <ul className="mt-6 grid grid-cols-3 gap-x-4 gap-y-7 sm:grid-cols-6 sm:gap-x-7">
+        <ul className="mt-6 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           {related.map((item) => (
             <li key={item.slug}>
-              <Link to={`/tools/${item.slug}`} className="group block">
-                <Sheet slug={item.slug} className="transition-[translate] duration-300 ease-out group-hover:-translate-y-2" />
-                <span className="mt-3 block text-[15px] leading-tight font-medium">{t(item.nameKey)}</span>
+              <Link to={`/tools/${item.slug}`} className="ink-row group flex h-full items-center gap-4 border-t border-line py-4">
+                <Sheet slug={item.slug} className="w-14 shrink-0 transition-[translate] duration-300 ease-out group-hover:-translate-y-1" />
+                <span className="min-w-0">
+                  <span className="block text-[17px] leading-tight font-semibold">{t(item.nameKey)}</span>
+                  <span className="mt-1 line-clamp-2 block text-sm leading-5 text-muted group-hover:text-pine group-focus-visible:text-pine">{t(item.descKey)}</span>
+                </span>
               </Link>
             </li>
           ))}

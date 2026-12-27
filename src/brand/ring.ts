@@ -5,7 +5,7 @@ export type Place = {
   matrix: [number, number, number, number, number, number]
   scale: number
   z: number
-  /** 0.3 at the far side, 1 at the front. */
+  /** How much of the sheet shows through the haze: 0.3 at the far side, 1 at the front. */
   fog: number
 }
 

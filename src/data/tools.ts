@@ -345,3 +345,6 @@ export function getCategory(id: ToolCategory) {
 }
 
 export const toolCount = tools.length
+
+/** The tool that answers each everyday job on the home page, in the order of home.job1 to home.job12. */
+export const jobs = ['compress-pdf', 'extract-pdf-pages', 'rotate-pdf', 'merge-pdf', 'pdf-to-images', 'images-to-pdf', 'protect-pdf', 'pdf-to-word', 'image-compressor', 'image-resizer', 'qr-code-generator', 'text-comparison']

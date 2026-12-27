@@ -36,7 +36,6 @@
   --color-file-image: #2b5cb8;
   --color-file-doc: #e2a53a;
   --color-file-data: #2b8257;
-  --color-amber-paper: #f6ead0;
   --color-pine: #12372a;
   --color-pine-deep: #0c281e;
 
@@ -369,10 +368,25 @@ a:is(:hover, :focus-visible) .sheet .mv {
   animation: sheet-settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* The bar keeps its page readable without blurring it into a glow. */
+/* Flat, clear mint glass. The tint and one hairline set it off from a white page; there is no shine or shadow. */
 .site-bar {
-  background: color-mix(in srgb, var(--fm-canvas) 90%, transparent);
-  box-shadow: 0 0 0 1px var(--fm-line);
+  color: var(--glass-label);
+  background: rgb(222 241 231 / 0.74);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: 0 0 0 1px rgb(18 55 42 / 0.16);
+  transition: background-color 0.3s;
+}
+/* The open list is for reading, so its glass is nearly solid. */
+.site-bar.is-open {
+  background: rgb(238 248 242 / 0.96);
+}
+.dark .site-bar {
+  background: rgb(32 82 63 / 0.7);
+  box-shadow: 0 0 0 1px rgb(184 230 206 / 0.2);
+}
+.dark .site-bar.is-open {
+  background: rgb(20 58 44 / 0.97);
 }
 
 /* The how it works screen is always light: it is a picture of paper on mint. */
@@ -384,26 +398,7 @@ a:is(:hover, :focus-visible) .sheet .mv {
   --color-fill: #e4efe9;
 }
 
-/* Sheets are dealt onto the table, one after another, as the section scrolls in. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .deal {
-      animation: deal linear both;
-      animation-timeline: view();
-      animation-range: entry calc(var(--i) * 3%) cover calc(24% + var(--i) * 1.2%);
-    }
-  }
-}
-@keyframes deal {
-  from {
-    opacity: 0;
-    translate: calc((5 - var(--i)) * 34% * var(--fan, 1)) 70%;
-    rotate: calc((var(--i) - 5) * 4deg);
-  }
-  40% {
-    opacity: 1;
-  }
-}
+/* Filtering the tools slides each sheet to its new place. */
 ::view-transition-group(*) {
   animation-duration: 0.45s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -426,14 +421,6 @@ a:is(:hover, :focus-visible) .sheet .mv {
 }
 
 /* Four across on phones leaves no room to fan sideways, so sheets rise straight up there. */
-@media (max-width: 639px) {
-  .deal {
-    --fan: 0;
-  }
-}
-[dir='rtl'] .deal {
-  --fan: 0;
-}
 
 /* Question rows: each hairline is drawn across as it scrolls in, and its question settles onto it. */
 .faq-row {
@@ -516,6 +503,37 @@ a:is(:hover, :focus-visible) .sheet .mv {
   background: var(--fold-color);
   border-bottom-left-radius: 0.5rem;
 }
+/* The line that joins the three steps. --drawn is set while scrolling. */
+.step-line::before {
+  content: '';
+  position: absolute;
+  background: var(--fm-ink);
+  opacity: 0.28;
+  inset: 1.375rem auto 0 1.375rem;
+  width: 1px;
+  scale: 1 var(--drawn, 1);
+  transform-origin: 0 0;
+}
+@media (min-width: 48rem) {
+  .step-line::before {
+    inset: 1.375rem 0 auto 0;
+    width: auto;
+    height: 1px;
+    scale: var(--drawn, 1) 1;
+  }
+}
+@media (max-width: 47.99rem) {
+  .step-line > li {
+    padding-inline-start: 4rem;
+  }
+  .step-line > li > :first-child {
+    position: absolute;
+    inset-inline-start: 0;
+  }
+  .step-line > li > :nth-child(2) {
+    margin-top: 0.25rem;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .answer.is-open {
     animation: answer 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -525,5 +543,211 @@ a:is(:hover, :focus-visible) .sheet .mv {
       opacity: 0;
       transform: translateY(18px) rotate(1.2deg);
     }
+  }
+}
+
+/* A page being read. Each layer is a full opaque page; the next one is uncovered from the top down. */
+.inspect {
+  display: grid;
+  place-items: center;
+  padding-block: 0.5rem 1.25rem;
+}
+.inspect-page {
+  isolation: isolate;
+  position: relative;
+  height: clamp(230px, 41svh, 380px);
+  aspect-ratio: 210 / 297;
+  background: #fff;
+}
+.inspect-page::before,
+.inspect-page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-brand-200);
+  rotate: 2.4deg;
+  transform-origin: 0 100%;
+}
+.inspect-page::after {
+  z-index: -2;
+  background: var(--color-brand-500);
+  rotate: 5deg;
+}
+.inspect-layer {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.inspect-layer.is-read {
+  clip-path: inset(0);
+}
+.inspect-layer svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.inspect-scan {
+  position: absolute;
+  inset-inline: -14px;
+  top: 0;
+  height: 2px;
+  background: var(--color-file-doc);
+  opacity: 0;
+}
+@media (min-width: 48rem) {
+  .inspect-page {
+    height: min(76svh, 720px, 50vw);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .inspect-scan {
+    animation: scan 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+}
+@keyframes scan {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  to {
+    top: 100%;
+  }
+}
+
+/* Jobs: the rule is drawn first, then the line is printed along it. */
+.job {
+  position: relative;
+  border-top: 1px solid var(--fm-line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .job {
+      animation: print-line linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 24%;
+    }
+    [dir='rtl'] .job {
+      animation-name: print-line-rtl;
+    }
+  }
+}
+@keyframes print-line {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes print-line-rtl {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* The header is an island: as wide as its content, one shape with the tool list it grows into. */
+.island {
+  --island-ease: cubic-bezier(0.3, 1.18, 0.4, 1);
+  max-width: 100%;
+  overflow: clip;
+}
+.island-panel {
+  --panel: min(1100px, 100vw - 1.5rem);
+  display: grid;
+  width: 0;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    width 0.45s var(--island-ease),
+    grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s;
+}
+.island-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.island-panel > div > div {
+  width: var(--panel);
+}
+.island.is-open .island-panel {
+  width: var(--panel);
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* Hover signature. Paper peels at its corner, ink spreads from the pointer, the leaf turns over. */
+.sheet svg {
+  clip-path: polygon(0 0, 73.34% 0, 100% 20%, 100% 100%, 0 100%);
+  transition: clip-path 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+/* Photographs inside a sheet keep all four corners. */
+.sheet svg svg {
+  clip-path: none;
+}
+.sheet .peel {
+  transform-origin: 120px 0;
+  transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.ink-row {
+  position: relative;
+  isolation: isolate;
+  transition:
+    padding 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.2s;
+}
+.ink-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-brand-300);
+  clip-path: circle(0 at var(--ink-x, 0) var(--ink-y, 50%));
+  transition: clip-path 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ink-row:focus-visible {
+  padding-inline: 1rem;
+  color: var(--color-pine);
+}
+.ink-row:focus-visible::before {
+  clip-path: circle(150% at var(--ink-x, 0) var(--ink-y, 50%));
+}
+.ink-line {
+  background: linear-gradient(currentColor, currentColor) no-repeat right 88% / 0 1.5px;
+  transition: background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-slot='button']:not([data-size^='icon']),
+.btn {
+  transition-property: scale, background-color, color, opacity, filter, border-radius;
+}
+@media (hover: hover) {
+  a:hover .sheet svg,
+  .sheet[data-live='true']:hover svg {
+    clip-path: polygon(0 0, 58.67% 0, 100% 31%, 100% 100%, 0 100%);
+  }
+  a:hover .sheet .peel,
+  .sheet[data-live='true']:hover .peel {
+    transform: scale(1.55);
+  }
+  .ink-row:hover {
+    padding-inline: 1rem;
+    color: var(--color-pine);
+  }
+  .ink-row:hover::before {
+    clip-path: circle(150% at var(--ink-x, 0) var(--ink-y, 50%));
+  }
+  .ink-line:hover,
+  a:hover > .ink-line {
+    background-position: left 88%;
+    background-size: 100% 1.5px;
+  }
+  .btn:hover,
+  a.rounded-button:hover,
+  button.rounded-button:not([data-size^='icon']):hover {
+    border-radius: 0.375rem 1rem;
   }
 }

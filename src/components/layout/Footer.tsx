@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { toolsBySlug } from '../../data/tools'
+import { categories, tools, toolsBySlug } from '../../data/tools'
 import { mix, reducedMotion, span, useScrub } from '../../lib/scroll'
 import { useInstallPrompt } from '../../lib/useInstallPrompt'
 import { Mark, Sheet } from '../brand/Sheet'
@@ -110,11 +110,29 @@ export function Footer() {
                   <ul className="mt-2.5">
                     {column.links.map(([to, label]) => (
                       <li key={to}>
-                        <Link to={to} className="inline-block py-1.5 font-medium underline decoration-transparent underline-offset-4 transition-colors hover:decoration-brand-300">
+                        <Link to={to} className="ink-line inline-block py-1.5 font-medium">
                           {label}
                         </Link>
                       </li>
                     ))}
+                  </ul>
+                </nav>
+              ))}
+            </div>
+            <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-9 border-t border-white/18 pt-10 lg:grid-cols-4">
+              {categories.map((category) => (
+                <nav key={category.id} aria-label={t(category.nameKey)}>
+                  <p className="text-sm text-brand-300">{t(category.nameKey)}</p>
+                  <ul className="mt-2.5 text-[15px]">
+                    {tools
+                      .filter((tool) => tool.categories[0] === category.id)
+                      .map((tool) => (
+                        <li key={tool.slug}>
+                          <Link to={`/tools/${tool.slug}`} className="ink-line inline-block py-1">
+                            {t(tool.nameKey)}
+                          </Link>
+                        </li>
+                      ))}
                   </ul>
                 </nav>
               ))}

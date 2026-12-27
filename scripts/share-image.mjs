@@ -5,11 +5,11 @@ const BASE = process.env.BASE ?? 'http://localhost:4173'
 const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/chromium' })
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' })
 await page.goto(BASE)
-await page.locator('#tools svg').first().waitFor()
+await page.locator('[data-through-ring] svg').first().waitFor()
 await page.evaluate(() => {
   const sheets = ['merge-pdf', 'compress-pdf', 'pdf-to-images', 'qr-code-generator', 'image-cropper']
     .map((slug, i) => {
-      const art = document.querySelector(`#tools a[href="/tools/${slug}"] svg`)?.closest('a')?.firstElementChild?.cloneNode(true)
+      const art = document.querySelector(`[data-through-ring] a[href="/tools/${slug}"] svg`)?.closest('a')?.firstElementChild?.cloneNode(true)
       if (!art) throw new Error(`no sheet for ${slug}`)
       const box = document.createElement('div')
       box.style.cssText = `width:190px;rotate:${(i - 2) * 5}deg;translate:0 ${Math.abs(i - 2) * 16}px`
