@@ -2,21 +2,25 @@ import { chromium } from 'playwright-core'
 import { PDFDocument } from '@cantoo/pdf-lib'
 import JSZip from 'jszip'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
+import { writeSamples } from './samples.mjs'
 import { execFileSync } from 'node:child_process'
 
-const BASE = 'http://localhost:4173'
-const SAMPLES = '/tmp/opencode/docuflow-test/samples'
-const DOWNLOADS = '/tmp/opencode/docuflow-test/downloads'
+const BASE = process.env.BASE ?? 'http://localhost:4173'
+const SAMPLES = path.join(os.tmpdir(), `filemint-test-${process.pid}/samples`)
+const DOWNLOADS = path.join(os.tmpdir(), `filemint-test-${process.pid}/downloads`)
+fs.mkdirSync(DOWNLOADS, { recursive: true })
 const results = []
 const pageErrors = []
 const consoleErrors = []
 
 const browser = await chromium.launch({
-  executablePath: '/usr/bin/google-chrome',
+  executablePath: process.env.CHROME ?? '/usr/bin/chromium',
   headless: true,
   args: ['--no-sandbox', '--disable-dev-shm-usage'],
 })
+await writeSamples(SAMPLES, browser)
 const context = await browser.newContext({ acceptDownloads: true, viewport: { width: 1280, height: 900 } })
 const page = await context.newPage()
 page.on('pageerror', (error) => pageErrors.push(error.message))
@@ -28,7 +32,12 @@ function sample(name) {
   return path.join(SAMPLES, name)
 }
 
+// PART=2/4 runs the second quarter, so parts can run side by side. Unlock needs the file Protect made.
+const [part, parts] = (process.env.PART ?? '1/1').split('/').map(Number)
+let index = 0
+
 async function test(name, fn) {
+  if (Math.floor(index++ / 10) % parts !== part - 1 && parts > 1) return
   try {
     const detail = await fn()
     results.push({ name, ok: true, detail: detail ?? '' })
@@ -84,7 +93,7 @@ await test('Homepage renders hero, 31 tools and search', async () => {
   await page.goto(BASE, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { level: 1 }).waitFor()
   const heading = await page.getByRole('heading', { level: 1 }).innerText()
-  if (!heading.includes('Every Document Tool.') || !heading.includes('One Free Platform.')) {
+  if (!heading.includes('Fresh files, made right here.')) {
     throw new Error(`unexpected hero: ${heading}`)
   }
   const slugs = await page.evaluate(() =>
@@ -195,7 +204,7 @@ await test('Merge PDF', async () => {
 await test('Split PDF', async () => {
   await openTool('split-pdf')
   await setFiles(sample('sample-a.pdf'))
-  await page.getByRole('button', { name: 'Every page separately' }).click().catch(() => {})
+  await page.getByRole('radio', { name: 'Every page separately' }).click()
   await processAndWait()
   const file = await saveDownload()
   const entries = await zipEntries(file)
@@ -251,8 +260,8 @@ let protectedPdf = ''
 await test('Protect PDF (AES-256)', async () => {
   await openTool('protect-pdf')
   await setFiles(sample('sample-a.pdf'))
-  await page.locator('#protect-password').fill('DocuFlow2026')
-  await page.locator('#protect-confirm').fill('DocuFlow2026')
+  await page.locator('#protect-password').fill('FileMint2026')
+  await page.locator('#protect-confirm').fill('FileMint2026')
   await processAndWait()
   protectedPdf = await saveDownload()
   const encrypted = await PDFDocument.load(fs.readFileSync(protectedPdf), { ignoreEncryption: true })
@@ -263,7 +272,7 @@ await test('Protect PDF (AES-256)', async () => {
 await test('Unlock PDF with password', async () => {
   await openTool('unlock-pdf')
   await setFiles(protectedPdf)
-  await page.locator('#unlock-password').fill('DocuFlow2026')
+  await page.locator('#unlock-password').fill('FileMint2026')
   await page.locator('input[type=checkbox]').first().check()
   await processAndWait()
   const file = await saveDownload()
@@ -280,7 +289,7 @@ await test('PDF to Word', async () => {
   const zip = await JSZip.loadAsync(fs.readFileSync(file))
   if (!zip.files['word/document.xml']) throw new Error('not a valid DOCX')
   const xml = await zip.files['word/document.xml'].async('string')
-  if (!xml.includes('DocuFlow sample text')) throw new Error('extracted text missing')
+  if (!xml.includes('FileMint sample text')) throw new Error('extracted text missing')
   return 'DOCX contains extracted text'
 })
 
@@ -350,7 +359,7 @@ await test('Image Resizer', async () => {
 await test('Image Converter', async () => {
   await openTool('image-converter')
   await setFiles(sample('photo.png'))
-  await page.getByRole('button', { name: 'JPG', exact: true }).first().click()
+  await page.getByRole('radio', { name: 'JPG', exact: true }).first().click()
   await processAndWait()
   const file = await saveDownload()
   const info = identify(file)
@@ -495,7 +504,7 @@ await test('Word Counter', async () => {
 
 await test('Character Counter', async () => {
   await openTool('character-counter')
-  await page.locator('textarea').first().fill('DocuFlow خوش آمدید')
+  await page.locator('textarea').first().fill('FileMint خوش آمدید')
   await page.getByText('18', { exact: true }).first().waitFor({ timeout: 10000 })
   return 'grapheme count rendered'
 })

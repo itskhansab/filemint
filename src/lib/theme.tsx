@@ -29,7 +29,7 @@ function apply(theme: ThemePreference): ResolvedTheme {
   const resolved = theme === 'system' ? systemTheme() : theme
   document.documentElement.classList.toggle('dark', resolved === 'dark')
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#090b12' : '#f6f7fb')
+  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0c281e' : '#ffffff')
   return resolved
 }
 

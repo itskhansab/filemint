@@ -113,7 +113,7 @@ export default function TextCaseConverter() {
             className="textarea min-h-72 resize-y text-[14px] leading-7"
             aria-label={t('common.enterText')}
           />
-          <div className="mt-2 flex items-center justify-between text-[11px] text-muted dark:text-white/35">
+          <div className="mt-2 flex items-center justify-between text-sm text-muted ">
             <span>{formatNumber([...input].length, i18n.language)} {t('common.characters')}</span>
             <button
               type="button"
@@ -122,7 +122,7 @@ export default function TextCaseConverter() {
                 setOutput('')
                 setActive(null)
               }}
-              className="inline-flex items-center gap-1 font-bold hover:text-ink dark:hover:text-white"
+              className="inline-flex items-center gap-1 font-semibold hover:text-ink dark:hover:text-white"
             >
               <RotateCcw className="size-3" aria-hidden="true" /> {t('common.clearAll')}
             </button>
@@ -131,21 +131,21 @@ export default function TextCaseConverter() {
 
         <WorkbenchSection title={t('common.result')} icon={<ArrowRight className="size-4 text-brand-500 rtl:-scale-x-100" aria-hidden="true" />}>
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[11px] font-bold text-muted dark:text-white/40">{outputLabel}</span>
+            <span className="text-sm font-semibold text-muted ">{outputLabel}</span>
             <div className="flex gap-2">
               <button
                 type="button"
                 disabled={!output}
                 onClick={() => void navigator.clipboard.writeText(output)}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-600 hover:underline disabled:opacity-40 dark:text-brand-300"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline disabled:opacity-40 dark:text-brand-300"
               >
                 <Copy className="size-3" aria-hidden="true" /> {t('common.copy')}
               </button>
               <button
                 type="button"
                 disabled={!output}
-                onClick={() => downloadText(output, 'docuflow-text.txt')}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-600 hover:underline disabled:opacity-40 dark:text-brand-300"
+                onClick={() => downloadText(output, 'filemint-text.txt')}
+                className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline disabled:opacity-40 dark:text-brand-300"
               >
                 <Download className="size-3" aria-hidden="true" /> .txt
               </button>
@@ -162,7 +162,7 @@ export default function TextCaseConverter() {
       </div>
 
       <div className="mt-5">
-        <p className="mb-2 text-[11px] font-bold tracking-[0.14em] text-muted uppercase dark:text-white/35">{t('toolUi.transform')}</p>
+        <p className="mb-2 text-sm font-semibold text-muted ">{t('toolUi.transform')}</p>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
           {transformKeys.map((item) => (
             <button
@@ -170,7 +170,7 @@ export default function TextCaseConverter() {
               type="button"
               onClick={() => apply(item.key)}
               disabled={!input}
-              className={`cursor-pointer rounded-xl border px-3 py-2.5 text-[11px] font-bold transition-all disabled:opacity-40 ${
+              className={`cursor-pointer rounded-xl border px-3 py-2.5 text-sm font-semibold transition-all disabled:opacity-40 ${
                 active === item.key
                   ? 'border-brand-500 bg-brand-50 text-brand-700 dark:border-brand-400/40 dark:bg-brand-500/10 dark:text-brand-200'
                   : 'border-line bg-white/60 text-ink-soft hover:border-brand-300 hover:text-ink dark:border-white/10 dark:bg-white/[0.03] dark:text-white/60 dark:hover:border-brand-400/30 dark:hover:text-white'
@@ -188,7 +188,7 @@ export default function TextCaseConverter() {
           size="sm"
           icon={<Download className="size-3.5" />}
           disabled={!output}
-          onClick={() => downloadText(output, 'docuflow-text.txt')}
+          onClick={() => downloadText(output, 'filemint-text.txt')}
         >
           {t('common.download')}
         </Button>

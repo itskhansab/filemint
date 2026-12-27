@@ -9,10 +9,10 @@ import { Button } from '../../components/ui/Button'
 import { downloadBlob } from '../../lib/utils'
 
 const formats = [
-  { value: 'CODE128', label: 'Code 128', sample: 'DOCUFLOW-2026' },
+  { value: 'CODE128', label: 'Code 128', sample: 'FILEMINT-2026' },
   { value: 'EAN13', label: 'EAN-13', sample: '5901234123457' },
   { value: 'UPC', label: 'UPC-A', sample: '123456789012' },
-  { value: 'CODE39', label: 'Code 39', sample: 'DOCUFLOW' },
+  { value: 'CODE39', label: 'Code 39', sample: 'FILEMINT' },
   { value: 'ITF14', label: 'ITF-14', sample: '10012345678902' },
   { value: 'MSI', label: 'MSI', sample: '1234567890' },
   { value: 'pharmacode', label: 'Pharmacode', sample: '1234' },
@@ -20,12 +20,12 @@ const formats = [
 
 export default function BarcodeGenerator() {
   const { t } = useTranslation()
-  const [value, setValue] = useState('DOCUFLOW-2026')
+  const [value, setValue] = useState('FILEMINT-2026')
   const [format, setFormat] = useState('CODE128')
   const [showText, setShowText] = useState(true)
   const [height, setHeight] = useState(90)
   const [barWidth, setBarWidth] = useState(2)
-  const [lineColor, setLineColor] = useState('#10121c')
+  const [lineColor, setLineColor] = useState('#12372a')
   const [background, setBackground] = useState('#ffffff')
   const [error, setError] = useState('')
   const [ready, setReady] = useState(false)
@@ -68,7 +68,7 @@ export default function BarcodeGenerator() {
     const svg = svgRef.current
     if (!svg) return
     const data = new XMLSerializer().serializeToString(svg)
-    downloadBlob(new Blob([data], { type: 'image/svg+xml' }), `docuflow-barcode-${format.toLowerCase()}.svg`)
+    downloadBlob(new Blob([data], { type: 'image/svg+xml' }), `filemint-barcode-${format.toLowerCase()}.svg`)
   }
 
   const downloadPng = async () => {
@@ -95,7 +95,7 @@ export default function BarcodeGenerator() {
       const blob = await new Promise<Blob>((resolve, reject) => {
         canvas.toBlob((result) => (result ? resolve(result) : reject(new Error('Could not export the barcode.'))), 'image/png')
       })
-      downloadBlob(blob, `docuflow-barcode-${format.toLowerCase()}.png`)
+      downloadBlob(blob, `filemint-barcode-${format.toLowerCase()}.png`)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not export the barcode.')
     }
@@ -155,12 +155,12 @@ export default function BarcodeGenerator() {
               size="md"
               icon={<RefreshCw className="size-4" />}
               onClick={() => {
-                setValue('DOCUFLOW-2026')
+                setValue('FILEMINT-2026')
                 setFormat('CODE128')
                 setShowText(true)
                 setHeight(90)
                 setBarWidth(2)
-                setLineColor('#10121c')
+                setLineColor('#12372a')
                 setBackground('#ffffff')
               }}
             >
@@ -173,7 +173,7 @@ export default function BarcodeGenerator() {
         <SettingsCard>
           <div className="space-y-4">
             <label className="flex cursor-pointer items-center justify-between gap-3">
-              <span className="text-[13px] font-bold text-ink dark:text-white/80">Show value</span>
+              <span className="text-sm font-semibold text-ink dark:text-white/80">Show value</span>
               <input
                 type="checkbox"
                 checked={showText}
@@ -190,13 +190,13 @@ export default function BarcodeGenerator() {
             <Field label={t('toolUi.foreground')}>
               <div className="flex gap-2">
                 <input type="color" value={lineColor} onChange={(event) => setLineColor(event.target.value)} className="h-11 w-12 cursor-pointer rounded-lg border border-line bg-white p-1 dark:border-white/10" aria-label={t('toolUi.foreground')} />
-                <input value={lineColor} onChange={(event) => setLineColor(event.target.value)} className="input font-mono text-xs uppercase" aria-label="Barcode color" />
+                <input value={lineColor} onChange={(event) => setLineColor(event.target.value)} className="input font-mono text-sm" aria-label="Barcode color" />
               </div>
             </Field>
             <Field label={t('toolUi.background')}>
               <div className="flex gap-2">
                 <input type="color" value={background} onChange={(event) => setBackground(event.target.value)} className="h-11 w-12 cursor-pointer rounded-lg border border-line bg-white p-1 dark:border-white/10" aria-label={t('toolUi.background')} />
-                <input value={background} onChange={(event) => setBackground(event.target.value)} className="input font-mono text-xs uppercase" aria-label="Background color" />
+                <input value={background} onChange={(event) => setBackground(event.target.value)} className="input font-mono text-sm" aria-label="Background color" />
               </div>
             </Field>
           </div>

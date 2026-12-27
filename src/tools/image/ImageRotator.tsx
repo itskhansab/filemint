@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw, Sparkles } from 'lucide-react'
+import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, SettingsCard, PreviewFrame } from '../../components/ui/Workbench'
 import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
@@ -122,10 +122,10 @@ export default function ImageRotator() {
                         setResult(null)
                       }}
                       aria-pressed={angle === value}
-                      className={`grid h-12 place-items-center rounded-xl border text-[11px] font-bold transition-colors ${
+                      className={`grid h-12 place-items-center rounded-xl border text-sm font-semibold transition-colors ${
                         angle === value
-                          ? 'border-brand-500 bg-brand-500 text-white'
-                          : 'border-line bg-white text-muted hover:border-brand-300 hover:text-ink dark:border-white/10 dark:bg-white/[0.04] dark:text-white/50'
+                          ? 'border-brand-500 bg-primary text-primary-foreground'
+                          : 'border-line bg-white text-muted hover:border-brand-300 hover:text-ink dark:border-white/10 dark:bg-white/[0.04] '
                       }`}
                     >
                       {value}°
@@ -168,10 +168,10 @@ export default function ImageRotator() {
                       setResult(null)
                     }}
                     aria-pressed={flipH}
-                    className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border text-[11px] font-bold transition-colors ${
+                    className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold transition-colors ${
                       flipH
                         ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-400/40 dark:bg-brand-500/10 dark:text-brand-200'
-                        : 'border-line bg-white text-muted hover:border-brand-300 hover:text-ink dark:border-white/10 dark:bg-white/[0.04] dark:text-white/50'
+                        : 'border-line bg-white text-muted hover:border-brand-300 hover:text-ink dark:border-white/10 dark:bg-white/[0.04] '
                     }`}
                   >
                     <FlipHorizontal2 className="size-3.5" aria-hidden="true" />
@@ -184,10 +184,10 @@ export default function ImageRotator() {
                       setResult(null)
                     }}
                     aria-pressed={flipV}
-                    className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border text-[11px] font-bold transition-colors ${
+                    className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold transition-colors ${
                       flipV
                         ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-400/40 dark:bg-brand-500/10 dark:text-brand-200'
-                        : 'border-line bg-white text-muted hover:border-brand-300 hover:text-ink dark:border-white/10 dark:bg-white/[0.04] dark:text-white/50'
+                        : 'border-line bg-white text-muted hover:border-brand-300 hover:text-ink dark:border-white/10 dark:bg-white/[0.04] '
                     }`}
                   >
                     <FlipVertical2 className="size-3.5" aria-hidden="true" />
@@ -223,11 +223,11 @@ export default function ImageRotator() {
           {result ? (
             <ResultCard result={result} originalSize={file.size} onReset={reset} preview />
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="text-[11px] text-muted dark:text-white/40">
+            <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted ">
                 {angle}°{flipH ? ` · ${t('toolUi.flipH')}` : ''}{flipV ? ` · ${t('toolUi.flipV')}` : ''} · {format.toUpperCase()}
               </p>
-              <Button variant="accent" size="lg" icon={<Sparkles className="size-4" />} onClick={() => void run()} loading={process.status === 'working'}>
+              <Button variant="accent" size="lg" onClick={() => void run()} loading={process.status === 'working'}>
                 {t('common.process')}
               </Button>
             </div>

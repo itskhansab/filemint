@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { PageShell, InfoSection, InfoLinks } from '../components/layout/PageShell'
+import { InfoPage } from '../components/layout/InfoPage'
 
 export default function TermsPage() {
   const { t } = useTranslation()
@@ -13,18 +13,11 @@ export default function TermsPage() {
   ]
 
   return (
-    <PageShell
-      eyebrow={t('termsPage.eyebrow')}
+    <InfoPage
       title={t('termsPage.title')}
       intro={t('termsPage.intro')}
       updated={t('termsPage.updated')}
-      aside={<InfoLinks links={sections.map((section) => ({ to: `#${section.id}`, label: section.title }))} />}
-    >
-      {sections.map((section) => (
-        <InfoSection key={section.id} id={section.id} title={section.title}>
-          <p>{section.text}</p>
-        </InfoSection>
-      ))}
-    </PageShell>
+      sections={sections}
+    />
   )
 }

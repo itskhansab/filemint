@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Cropper from 'react-easy-crop'
 import 'react-easy-crop/react-easy-crop.css'
-import { Crop, Sparkles } from 'lucide-react'
+import { Crop } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, SettingsCard } from '../../components/ui/Workbench'
 import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
@@ -117,7 +117,7 @@ export default function ImageCropper() {
 
           {url && (
             <div className="mt-4">
-              <div className="relative h-[340px] overflow-hidden rounded-2xl border border-line bg-[#10121c] sm:h-[420px] dark:border-white/10">
+              <div className="relative h-[340px] overflow-hidden rounded-leaf border border-line bg-pine sm:h-[420px] dark:border-white/10">
                 <Cropper
                   image={url}
                   crop={crop}
@@ -132,10 +132,10 @@ export default function ImageCropper() {
                   maxZoom={4}
                 />
               </div>
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted dark:text-white/35">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted ">
                 <span>{t('toolUi.cropNote')}</span>
                 {pixels && (
-                  <span className="font-mono text-[10px]">
+                  <span className="font-mono text-sm">
                     {Math.round(pixels.width)} × {Math.round(pixels.height)} px
                   </span>
                 )}
@@ -161,10 +161,10 @@ export default function ImageCropper() {
                         setResult(null)
                       }}
                       aria-pressed={ratioKey === item.value}
-                      className={`rounded-lg border px-2 py-2 text-[11px] font-bold transition-colors ${
+                      className={`rounded-lg border px-2 py-2 text-sm font-semibold transition-colors ${
                         ratioKey === item.value
                           ? 'border-brand-500 bg-brand-50 text-brand-700 dark:border-brand-400/40 dark:bg-brand-500/10 dark:text-brand-200'
-                          : 'border-line bg-white/60 text-muted hover:border-brand-300 hover:text-ink dark:border-white/10 dark:bg-white/[0.03] dark:text-white/50'
+                          : 'border-line bg-white/60 text-muted hover:border-brand-300 hover:text-ink dark:border-white/10 dark:bg-white/[0.03] '
                       }`}
                     >
                       {item.value === 'original' ? t('toolUi.original') : item.label}
@@ -223,14 +223,13 @@ export default function ImageCropper() {
           {result ? (
             <ResultCard result={result} originalSize={file.size} onReset={reset} preview />
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="text-[11px] text-muted dark:text-white/40">
+            <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted ">
                 {pixels ? `${Math.round(pixels.width)} × ${Math.round(pixels.height)} px` : t('toolUi.selectFileFirst')}
               </p>
               <Button
                 variant="accent"
                 size="lg"
-                icon={<Sparkles className="size-4" />}
                 onClick={() => void run()}
                 loading={process.status === 'working'}
                 disabled={!pixels}

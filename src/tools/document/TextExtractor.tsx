@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Copy, Download, Eraser, ScanText, Sparkles } from 'lucide-react'
+import { Copy, Download, Eraser, ScanText } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
 import { FileDrop } from '../../components/ui/FileDrop'
 import { FileList } from '../../components/ui/FileList'
@@ -115,12 +115,11 @@ export default function TextExtractor() {
         )}
         {rejected.length > 0 && <Alert variant="error" className="mt-3">{rejected.join(' ')}</Alert>}
         {file && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-            <p className="max-w-md text-[11px] leading-relaxed text-muted dark:text-white/40">{t('toolUi.textExtractorNote')}</p>
+          <div className="border-t border-line pt-4 mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="max-w-md text-sm leading-relaxed text-muted ">{t('toolUi.textExtractorNote')}</p>
             <Button
               variant="accent"
               size="md"
-              icon={<Sparkles className="size-4" />}
               onClick={() => void extract()}
               loading={process.status === 'working'}
               disabled={!['pdf', 'docx', 'txt', 'md', 'csv'].includes(extension)}
@@ -139,13 +138,13 @@ export default function TextExtractor() {
           className="mt-5"
           action={
             <div className="flex gap-2">
-              <button type="button" onClick={() => void copy()} className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-600 hover:underline dark:text-brand-300">
+              <button type="button" onClick={() => void copy()} className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline dark:text-brand-300">
                 <Copy className="size-3" aria-hidden="true" /> {copied ? t('common.copied') : t('common.copy')}
               </button>
               <button
                 type="button"
                 onClick={() => downloadText(text, `${stripExtension(file?.name ?? 'document')}-text.txt`)}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-600 hover:underline dark:text-brand-300"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline dark:text-brand-300"
               >
                 <Download className="size-3" aria-hidden="true" /> .txt
               </button>
@@ -155,10 +154,10 @@ export default function TextExtractor() {
           <textarea
             value={text}
             onChange={(event) => setText(event.target.value)}
-            className="textarea min-h-[340px] resize-y font-mono text-[12px] leading-6"
+            className="textarea min-h-[340px] resize-y font-mono text-[13px] leading-6"
             aria-label={t('toolUi.extractedText')}
           />
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted dark:text-white/35">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted ">
             <span>
               {formatNumber(stats.words, i18n.language)} {t('common.words')} · {formatNumber(stats.characters, i18n.language)} {t('common.characters')}
             </span>
@@ -168,7 +167,7 @@ export default function TextExtractor() {
                 setText('')
                 process.reset()
               }}
-              className="inline-flex items-center gap-1 font-bold hover:text-ink dark:hover:text-white"
+              className="inline-flex items-center gap-1 font-semibold hover:text-ink dark:hover:text-white"
             >
               <Eraser className="size-3" aria-hidden="true" /> {t('common.clearAll')}
             </button>

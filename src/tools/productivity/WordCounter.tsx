@@ -69,14 +69,14 @@ export default function WordCounter() {
             aria-label={t('common.enterText')}
             spellCheck
           />
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted dark:text-white/35">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted ">
             <span>{formatNumber(stats.characters, i18n.language)} {t('common.characters')}</span>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setText('')}
                 disabled={!text}
-                className="inline-flex items-center gap-1 font-bold text-muted hover:text-ink disabled:opacity-40 dark:hover:text-white"
+                className="inline-flex items-center gap-1 font-semibold text-muted hover:text-ink disabled:opacity-40 dark:hover:text-white"
               >
                 <Eraser className="size-3" aria-hidden="true" /> {t('common.clearAll')}
               </button>
@@ -84,7 +84,7 @@ export default function WordCounter() {
                 type="button"
                 onClick={() => void navigator.clipboard.writeText(text)}
                 disabled={!text}
-                className="inline-flex items-center gap-1 font-bold text-brand-600 hover:underline disabled:opacity-40 dark:text-brand-300"
+                className="inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline disabled:opacity-40 dark:text-brand-300"
               >
                 <Copy className="size-3" aria-hidden="true" /> {t('common.copy')}
               </button>
@@ -100,34 +100,34 @@ export default function WordCounter() {
             <Stat label={t('toolUi.sentences')} value={formatNumber(stats.sentences, i18n.language)} />
             <Stat label={t('toolUi.paragraphs')} value={formatNumber(stats.paragraphs, i18n.language)} />
           </div>
-          <div className="rounded-2xl border border-line bg-white/60 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-            <p className="text-[10px] font-bold tracking-[0.14em] text-muted uppercase dark:text-white/35">{t('toolUi.readingTime')}</p>
+          <div className="border-t border-line pt-4">
+            <p className="text-sm font-semibold text-muted ">{t('toolUi.readingTime')}</p>
             <div className="mt-2 flex items-center justify-between">
-              <span className="flex items-center gap-2 text-sm font-bold text-ink dark:text-white">
+              <span className="flex items-center gap-2 text-sm font-semibold text-ink dark:text-white">
                 <Clock className="size-4 text-brand-500" aria-hidden="true" />
                 {formatDuration(stats.readingSeconds, i18n.language)}
               </span>
-              <span className="text-[10px] text-muted dark:text-white/35">200 wpm</span>
+              <span className="text-sm text-muted ">200 wpm</span>
             </div>
             <div className="mt-3 flex items-center justify-between border-t border-line pt-3 dark:border-white/10">
-              <span className="flex items-center gap-2 text-sm font-bold text-ink dark:text-white">
-                <Volume2 className="size-4 text-violet-500" aria-hidden="true" />
+              <span className="flex items-center gap-2 text-sm font-semibold text-ink dark:text-white">
+                <Volume2 className="size-4 text-brand-600" aria-hidden="true" />
                 {formatDuration(stats.speakingSeconds, i18n.language)}
               </span>
-              <span className="text-[10px] text-muted dark:text-white/35">130 wpm</span>
+              <span className="text-sm text-muted ">130 wpm</span>
             </div>
           </div>
-          <div className="rounded-2xl border border-line bg-white/60 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-            <p className="mb-3 flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-muted uppercase dark:text-white/35">
+          <div className="border-t border-line pt-4">
+            <p className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-muted ">
               <Timer className="size-3" aria-hidden="true" /> {t('toolUi.textStats')}
             </p>
             <dl className="space-y-2.5">
               <StatRow label={t('toolUi.uniqueWords')} value={formatNumber(stats.unique, i18n.language)} />
               <StatRow label={t('toolUi.noSpaces')} value={formatNumber(stats.charactersNoSpaces, i18n.language)} />
-              <StatRow label={t('toolUi.longestWord')} value={stats.longest || '—'} truncate />
+              <StatRow label={t('toolUi.longestWord')} value={stats.longest || 'n/a'} truncate />
             </dl>
           </div>
-          <div className="rounded-2xl border border-line bg-white/60 p-4 text-[11px] leading-relaxed text-muted dark:border-white/10 dark:bg-white/[0.03] dark:text-white/40">
+          <div className="border-t border-line pt-4 text-sm leading-relaxed text-muted ">
             Counts use Unicode-aware word segmentation for your selected language, so Urdu, Arabic and accented text are handled correctly.
           </div>
         </div>
@@ -139,8 +139,8 @@ export default function WordCounter() {
 function StatRow({ label, value, truncate }: { label: string; value: string; truncate?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <dt className="text-[11px] font-medium text-muted dark:text-white/40">{label}</dt>
-      <dd className={`text-[11px] font-bold text-ink dark:text-white ${truncate ? 'max-w-[120px] truncate' : ''}`} title={value}>
+      <dt className="text-sm font-medium text-muted ">{label}</dt>
+      <dd className={`text-sm font-semibold text-ink dark:text-white ${truncate ? 'max-w-[120px] truncate' : ''}`} title={value}>
         {value}
       </dd>
     </div>

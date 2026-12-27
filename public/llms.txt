@@ -89,7 +89,7 @@ Files are read into memory inside the browser tab. Conversions, edits, compressi
 
 ## Limits and scope
 
-- File-size limits are shown on each tool page and are typically 30–100 MB, depending on the tool and available device memory. Paste-text tools may list no limit.
+- File-size limits are shown on each tool page and are typically 30 to 100 MB, depending on the tool and available device memory. Paste-text tools may list no limit.
 - Scanned PDFs require OCR, which is not included. PDF to Word and Text Extractor report when no selectable text is found.
 - Compress PDF rebuilds pages as compressed images, so the output is image-based rather than selectable text.
 - DOCX layout may shift slightly during conversion.

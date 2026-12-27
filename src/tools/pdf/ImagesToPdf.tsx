@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ImagePlus, Plus, Sparkles } from 'lucide-react'
+import { ImagePlus, Plus } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
 import { FileDrop } from '../../components/ui/FileDrop'
 import { FileList, type FileListItem } from '../../components/ui/FileList'
@@ -63,7 +63,7 @@ export default function ImagesToPdf() {
         { pageSize, orientation, margin },
         (fraction) => report(4 + fraction * 90, t('toolUi.building')),
       )
-      setResult({ blob, filename: 'docuflow-images.pdf' })
+      setResult({ blob, filename: 'filemint-images.pdf' })
     })
   }
 
@@ -86,7 +86,7 @@ export default function ImagesToPdf() {
           <>
             <FileList items={items} onRemove={(id) => setItems((current) => current.filter((item) => item.id !== id))} onMove={move} />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold text-muted dark:text-white/35">
+              <p className="text-sm font-semibold text-muted ">
                 {items.length} {t('common.files').toLowerCase()} · {formatBytes(totalSize)}
               </p>
               <label className="btn btn-secondary btn-sm cursor-pointer">
@@ -111,7 +111,7 @@ export default function ImagesToPdf() {
 
       {items.length > 0 && (
         <div className="mt-5">
-          <div className="grid gap-4 rounded-2xl border border-line bg-canvas/60 p-4 sm:grid-cols-3 dark:border-white/10 dark:bg-white/[0.02]">
+          <div className="border-t border-line pt-4 grid gap-4 sm:grid-cols-3">
             <Field label={t('toolUi.pageSize')}>
               <select className="select" value={pageSize} onChange={(event) => setPageSize(event.target.value as typeof pageSize)}>
                 <option value="a4">A4</option>
@@ -130,7 +130,7 @@ export default function ImagesToPdf() {
               <input type="range" min={0} max={72} step={4} value={margin} onChange={(event) => setMargin(Number(event.target.value))} className="w-full" disabled={pageSize === 'image'} />
             </Field>
           </div>
-          <p className="mt-2 text-[11px] text-muted dark:text-white/35">{t('toolUi.pageSizeNote')}</p>
+          <p className="mt-2 text-sm text-muted ">{t('toolUi.pageSizeNote')}</p>
 
           {process.error && <Alert variant="error" className="mt-4">{process.error}</Alert>}
           {process.status === 'working' && (
@@ -140,9 +140,9 @@ export default function ImagesToPdf() {
           {result ? (
             <ResultCard result={result} originalSize={totalSize} onReset={reset} className="mt-4" />
           ) : (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="text-[11px] text-muted dark:text-white/40">{items.length} images → one PDF</p>
-              <Button variant="accent" size="lg" icon={<Sparkles className="size-4" />} onClick={() => void run()} loading={process.status === 'working'}>
+            <div className="border-t border-line pt-4 mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted ">{items.length} images → one PDF</p>
+              <Button variant="accent" size="lg" onClick={() => void run()} loading={process.status === 'working'}>
                 {t('common.process')}
               </Button>
             </div>

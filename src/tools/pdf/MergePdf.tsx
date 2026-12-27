@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Combine, Plus, Sparkles } from 'lucide-react'
+import { Combine, Plus } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
 import { FileDrop } from '../../components/ui/FileDrop'
 import { FileList, type FileListItem } from '../../components/ui/FileList'
@@ -63,7 +63,7 @@ export default function MergePdf() {
       report(96, t('common.done'))
       setResult({
         blob: new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }),
-        filename: 'docuflow-merged.pdf',
+        filename: 'filemint-merged.pdf',
       })
     })
   }
@@ -94,7 +94,7 @@ export default function MergePdf() {
           <>
             <FileList items={items} onRemove={(id) => setItems((current) => current.filter((item) => item.id !== id))} onMove={move} />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold text-muted dark:text-white/35">
+              <p className="text-sm font-semibold text-muted ">
                 {items.length} {t('common.files').toLowerCase()} · {formatBytes(totalSize)}
               </p>
               <label className="btn btn-secondary btn-sm cursor-pointer">
@@ -112,7 +112,7 @@ export default function MergePdf() {
                 />
               </label>
             </div>
-            <p className="mt-2 text-[10px] text-muted dark:text-white/30">{t('toolUi.dragReorder')}</p>
+            <p className="mt-2 text-sm text-muted ">{t('toolUi.dragReorder')}</p>
           </>
         )}
         {rejected.length > 0 && <Alert variant="error" className="mt-3">{rejected.join(' ')}</Alert>}
@@ -131,12 +131,11 @@ export default function MergePdf() {
             preview={false}
           />
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-            <p className="text-[11px] leading-relaxed text-muted dark:text-white/40">{t('toolUi.mergeNote')}</p>
+          <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm leading-relaxed text-muted ">{t('toolUi.mergeNote')}</p>
             <Button
               variant="accent"
               size="lg"
-              icon={<Sparkles className="size-4" />}
               disabled={items.length < 2 || process.status === 'working'}
               loading={process.status === 'working'}
               onClick={() => void run()}

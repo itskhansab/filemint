@@ -15,7 +15,7 @@ export default function QrCodeGenerator() {
   const [content, setContent] = useState(sample)
   const [size, setSize] = useState('512')
   const [errorLevel, setErrorLevel] = useState<'L' | 'M' | 'Q' | 'H'>('M')
-  const [foreground, setForeground] = useState('#10121c')
+  const [foreground, setForeground] = useState('#12372a')
   const [background, setBackground] = useState('#ffffff')
   const [error, setError] = useState('')
   const [ready, setReady] = useState(false)
@@ -64,7 +64,7 @@ export default function QrCodeGenerator() {
           errorCorrectionLevel: errorLevel,
           color: { dark: foreground, light: background },
         })
-        downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), 'docuflow-qr-code.svg')
+        downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), 'filemint-qr-code.svg')
         return
       }
       const canvas = document.createElement('canvas')
@@ -77,7 +77,7 @@ export default function QrCodeGenerator() {
       const blob = await new Promise<Blob>((resolve, reject) => {
         canvas.toBlob((result) => (result ? resolve(result) : reject(new Error('Could not export the QR code.'))), 'image/png')
       })
-      downloadBlob(blob, `docuflow-qr-code-${targetSize}.png`)
+      downloadBlob(blob, `filemint-qr-code-${targetSize}.png`)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not export the QR code.')
     }
@@ -97,19 +97,19 @@ export default function QrCodeGenerator() {
               maxLength={2953}
             />
           </Field>
-          <div className="mt-2 flex items-center justify-between text-[11px] text-muted dark:text-white/35">
+          <div className="mt-2 flex items-center justify-between text-sm text-muted ">
             <span>{content.length} / 2953</span>
             <button
               type="button"
               onClick={() => setContent(sample)}
-              className="font-bold text-brand-600 hover:underline dark:text-brand-300"
+              className="font-semibold text-brand-600 hover:underline dark:text-brand-300"
             >
               {t('common.useSample')}
             </button>
           </div>
 
           <PreviewFrame className="mt-5">
-            <div className="rounded-2xl bg-white p-4 shadow-soft">
+            <div className="rounded-leaf bg-white p-4">
               <canvas ref={canvasRef} className="block size-56 max-w-full" aria-label={t('toolUi.qrPreview')} />
             </div>
           </PreviewFrame>
@@ -129,7 +129,7 @@ export default function QrCodeGenerator() {
               icon={<RefreshCw className="size-4" />}
               onClick={() => {
                 setContent(sample)
-                setForeground('#10121c')
+                setForeground('#12372a')
                 setBackground('#ffffff')
                 setErrorLevel('M')
                 setSize('512')
@@ -169,8 +169,8 @@ export default function QrCodeGenerator() {
               <ColorField label={t('toolUi.background')} value={background} onChange={setBackground} />
             </div>
           </SettingsCard>
-          <div className="mt-3 rounded-2xl border border-line bg-white/60 p-4 text-[11px] leading-relaxed text-muted dark:border-white/10 dark:bg-white/[0.03] dark:text-white/40">
-            <p className="font-bold text-ink dark:text-white">Scan-tested output</p>
+          <div className="border-t border-line pt-4 mt-3 text-sm leading-relaxed text-muted ">
+            <p className="font-semibold text-ink dark:text-white">Scan-tested output</p>
             <p className="mt-1">
               QR codes are generated locally at full resolution. Test unusual content and low-contrast colors before printing.
             </p>
@@ -195,7 +195,7 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
         <input
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="input font-mono text-xs uppercase"
+          className="input font-mono text-sm"
           aria-label={`${label} hex value`}
         />
       </div>

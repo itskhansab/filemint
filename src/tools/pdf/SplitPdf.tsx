@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Split, Sparkles } from 'lucide-react'
+import { Split } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
 import { PdfSource } from '../../components/tools/PdfSource'
 import { Button } from '../../components/ui/Button'
@@ -79,7 +79,7 @@ export default function SplitPdf() {
 
       {file && pageCount && (
         <div className="mt-5">
-          <div className="rounded-2xl border border-line bg-canvas/60 p-4 sm:p-5 dark:border-white/10 dark:bg-white/[0.02]">
+          <div className="border-t border-line pt-4">
             <Field label={t('toolUi.splitMode')}>
               <Segmented
                 value={mode}
@@ -96,13 +96,13 @@ export default function SplitPdf() {
                 <input
                   value={ranges}
                   onChange={(event) => setRanges(event.target.value)}
-                  className="input font-mono text-xs"
+                  className="input font-mono text-sm"
                   placeholder={t('toolUi.rangePlaceholder')}
                   aria-label={t('common.pageRangeHint')}
                 />
               </Field>
             )}
-            <p className="mt-3 text-[11px] leading-relaxed text-muted dark:text-white/35">
+            <p className="mt-3 text-sm leading-relaxed text-muted ">
               {mode === 'pages' ? t('toolUi.splitEachPageNote') : t('toolUi.rangesNote')}
             </p>
           </div>
@@ -115,14 +115,13 @@ export default function SplitPdf() {
           {result ? (
             <ResultCard result={result} onReset={reset} className="mt-4" />
           ) : (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="text-[11px] text-muted dark:text-white/40">
+            <div className="border-t border-line pt-4 mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted ">
                 {mode === 'pages' ? `${pageCount} PDF files` : 'Custom PDF files'} in one ZIP.
               </p>
               <Button
                 variant="accent"
                 size="lg"
-                icon={<Sparkles className="size-4" />}
                 onClick={() => void run()}
                 loading={process.status === 'working'}
               >

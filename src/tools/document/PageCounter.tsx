@@ -84,29 +84,29 @@ export default function PageCounter() {
 
           {file && (
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-                <p className="text-[10px] font-bold tracking-[0.14em] text-muted uppercase dark:text-white/35">{t('toolUi.documentSummary')}</p>
-                <p className="mt-2 truncate text-sm font-bold text-ink dark:text-white" title={file.name}>{file.name}</p>
-                <dl className="mt-3 space-y-2 text-[11px]">
+              <div className="border-t border-line pt-4">
+                <p className="text-sm font-semibold text-muted ">{t('toolUi.documentSummary')}</p>
+                <p className="mt-2 truncate text-sm font-semibold text-ink dark:text-white" title={file.name}>{file.name}</p>
+                <dl className="mt-3 space-y-2 text-sm">
                   <div className="flex justify-between gap-2">
-                    <dt className="text-muted dark:text-white/40">{t('common.size')}</dt>
-                    <dd className="font-bold text-ink dark:text-white">{formatBytes(file.size)}</dd>
+                    <dt className="text-muted ">{t('common.size')}</dt>
+                    <dd className="font-semibold text-ink dark:text-white">{formatBytes(file.size)}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-muted dark:text-white/40">{t('toolUi.pagesInFile')}</dt>
-                    <dd className="font-bold text-ink dark:text-white">{pageCount ? formatNumber(pageCount, i18n.language) : '—'}</dd>
+                    <dt className="text-muted ">{t('toolUi.pagesInFile')}</dt>
+                    <dd className="font-semibold text-ink dark:text-white">{pageCount ? formatNumber(pageCount, i18n.language) : 'n/a'}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-muted dark:text-white/40">Encryption</dt>
-                    <dd className="inline-flex items-center gap-1 font-bold text-ink dark:text-white">
+                    <dt className="text-muted ">Encryption</dt>
+                    <dd className="inline-flex items-center gap-1 font-semibold text-ink dark:text-white">
                       {encrypted ? <Lock className="size-3 text-amber-500" /> : <ShieldCheck className="size-3 text-emerald-500" />}
                       {encrypted ? 'Protected' : 'None'}
                     </dd>
                   </div>
                   {pageSize && (
                     <div className="flex justify-between gap-2">
-                      <dt className="text-muted dark:text-white/40">Page 1 size</dt>
-                      <dd className="font-mono text-[10px] font-bold text-ink dark:text-white">
+                      <dt className="text-muted ">Page 1 size</dt>
+                      <dd className="font-mono text-sm font-semibold text-ink dark:text-white">
                         {Math.round(pageSize.width)} × {Math.round(pageSize.height)} pt
                       </dd>
                     </div>
@@ -118,13 +118,13 @@ export default function PageCounter() {
                 </button>
               </div>
 
-              <div className="overflow-hidden rounded-2xl border border-line bg-canvas/60 p-3 dark:border-white/10 dark:bg-white/[0.02]">
-                <p className="mb-2 text-[10px] font-bold tracking-[0.14em] text-muted uppercase dark:text-white/35">{t('common.preview')}</p>
+              <div className="overflow-hidden rounded-leaf border border-line bg-canvas/60 p-3 dark:border-white/10 dark:bg-white/[0.02]">
+                <p className="mb-2 text-sm font-semibold text-muted ">{t('common.preview')}</p>
                 <div className="grid min-h-44 place-items-center overflow-hidden rounded-xl bg-white/70 p-2 dark:bg-white/[0.03]">
                   {thumbnail ? (
                     <img src={thumbnail} alt={t('toolUi.pageNumber', { number: 1 })} className="max-h-52 rounded-md shadow-soft" />
                   ) : thumbnailError ? (
-                    <p className="px-3 text-center text-[11px] text-muted dark:text-white/35">{thumbnailError}</p>
+                    <p className="px-3 text-center text-sm text-muted ">{thumbnailError}</p>
                   ) : (
                     <span className="size-5 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
                   )}
@@ -134,7 +134,7 @@ export default function PageCounter() {
           )}
           {file && (
             <div className="mt-3 flex justify-end">
-              <button type="button" onClick={reset} className="text-[11px] font-bold text-muted hover:text-ink dark:hover:text-white">
+              <button type="button" onClick={reset} className="text-sm font-semibold text-muted hover:text-ink dark:hover:text-white">
                 {t('common.reset')}
               </button>
             </div>
@@ -143,10 +143,10 @@ export default function PageCounter() {
         </WorkbenchSection>
 
         <div className="space-y-3">
-          <Stat label={t('toolUi.pagesInFile')} value={pageCount ? formatNumber(pageCount, i18n.language) : '—'} className="bg-brand-50/60 dark:bg-brand-500/[0.06]" />
-          <Stat label={t('common.size')} value={file ? formatBytes(file.size) : '—'} />
-          <div className="rounded-2xl border border-line bg-white/60 p-4 text-[11px] leading-relaxed text-muted dark:border-white/10 dark:bg-white/[0.03] dark:text-white/40">
-            <p className="mb-1 flex items-center gap-1.5 font-bold text-ink dark:text-white">
+          <Stat label={t('toolUi.pagesInFile')} value={pageCount ? formatNumber(pageCount, i18n.language) : 'n/a'} className="bg-brand-50/60 dark:bg-brand-500/[0.06]" />
+          <Stat label={t('common.size')} value={file ? formatBytes(file.size) : 'n/a'} />
+          <div className="border-t border-line pt-4 text-sm leading-relaxed text-muted ">
+            <p className="mb-1 flex items-center gap-1.5 font-semibold text-ink dark:text-white">
               <FileText className="size-3.5 text-brand-500" aria-hidden="true" />
               {t('toolUi.documentSummary')}
             </p>

@@ -1,55 +1,24 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/utils'
+import { Button as GlassButton } from '../glass/button'
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'accent' | 'primary' | 'secondary' | 'ghost' | 'danger'
-  size?: 'sm' | 'md' | 'lg'
+const variants = { accent: 'default', primary: 'secondary', secondary: 'secondary', ghost: 'ghost', danger: 'destructive' } as const
+const sizes = { sm: 'sm', md: 'default', lg: 'lg' } as const
+
+type ButtonProps = Omit<ComponentProps<typeof GlassButton>, 'variant' | 'size'> & {
+  variant?: keyof typeof variants
+  size?: keyof typeof sizes
   icon?: ReactNode
   iconRight?: ReactNode
-  loading?: boolean
 }
 
-export function Button({
-  variant = 'secondary',
-  size = 'md',
-  className,
-  children,
-  icon,
-  iconRight,
-  loading,
-  disabled,
-  type = 'button',
-  ...props
-}: ButtonProps) {
+/** The names the tools use, drawn by glasscn. */
+export function Button({ variant = 'secondary', size = 'md', icon, iconRight, children, type = 'button', className, ...props }: ButtonProps) {
   return (
-    <button
-      type={type}
-      disabled={disabled || loading}
-      className={cn(
-        'btn',
-        size === 'sm' && 'btn-sm',
-        size === 'md' && 'btn-md',
-        size === 'lg' && 'btn-lg',
-        variant === 'accent' && 'btn-accent',
-        variant === 'primary' && 'btn-primary',
-        variant === 'secondary' && 'btn-secondary',
-        variant === 'ghost' && 'btn-ghost',
-        variant === 'danger' &&
-          'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300 dark:hover:bg-red-500/20',
-        className,
-      )}
-      {...props}
-    >
-      {loading ? (
-        <span
-          className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
-          aria-hidden="true"
-        />
-      ) : (
-        icon
-      )}
+    <GlassButton type={type} variant={variants[variant]} size={sizes[size]} className={cn(variant === 'accent' && size === 'lg' && 'max-sm:w-full', className)} {...props}>
+      {icon}
       {children}
-      {!loading && iconRight}
-    </button>
+      {iconRight}
+    </GlassButton>
   )
 }

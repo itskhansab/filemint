@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FileType2, Sparkles } from 'lucide-react'
+import { FileType2 } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
 import { PdfSource } from '../../components/tools/PdfSource'
 import { Button } from '../../components/ui/Button'
@@ -76,8 +76,8 @@ export default function PdfToWord() {
 
       {file && (
         <div className="mt-5">
-          <div className="rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-            <p className="text-[11px] leading-relaxed text-muted dark:text-white/40">{t('toolUi.pdfToWordNote')}</p>
+          <div className="border-t border-line pt-4">
+            <p className="text-sm leading-relaxed text-muted ">{t('toolUi.pdfToWordNote')}</p>
           </div>
 
           {process.error && <Alert variant="error" className="mt-4">{process.error}</Alert>}
@@ -89,10 +89,10 @@ export default function PdfToWord() {
             <ResultCard result={result} onReset={reset} className="mt-4">
               {extracted && (
                 <div className="border-t border-emerald-200/60 p-5 dark:border-emerald-500/15">
-                  <p className="mb-2 text-[10px] font-bold tracking-[0.14em] text-emerald-700 uppercase dark:text-emerald-300">
+                  <p className="mb-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
                     {t('toolUi.extractedText')}
                   </p>
-                  <p className="max-h-36 overflow-y-auto whitespace-pre-wrap rounded-xl bg-white/70 p-3 font-mono text-[11px] leading-relaxed text-ink-soft dark:bg-white/[0.04] dark:text-white/60">
+                  <p className="max-h-36 overflow-y-auto whitespace-pre-wrap rounded-xl bg-white/70 p-3 font-mono text-sm leading-relaxed text-ink-soft dark:bg-white/[0.04] dark:text-white/60">
                     {extracted}
                     {extracted.length >= 700 ? '…' : ''}
                   </p>
@@ -100,12 +100,11 @@ export default function PdfToWord() {
               )}
             </ResultCard>
           ) : (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="text-[11px] text-muted dark:text-white/40">Editable .docx · text is extracted page by page.</p>
+            <div className="border-t border-line pt-4 mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted ">Editable .docx · text is extracted page by page.</p>
               <Button
                 variant="accent"
                 size="lg"
-                icon={<Sparkles className="size-4" />}
                 onClick={() => void run()}
                 loading={process.status === 'working'}
               >

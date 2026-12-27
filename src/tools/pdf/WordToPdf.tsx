@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FileText, Sparkles } from 'lucide-react'
+import { FileText } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
 import { FileDrop } from '../../components/ui/FileDrop'
 import { FileList } from '../../components/ui/FileList'
@@ -64,8 +64,8 @@ export default function WordToPdf() {
 
       {file && (
         <div className="mt-5">
-          <div className="rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-            <p className="text-[11px] leading-relaxed text-muted dark:text-white/40">{t('toolUi.docxNote')}</p>
+          <div className="border-t border-line pt-4">
+            <p className="text-sm leading-relaxed text-muted ">{t('toolUi.docxNote')}</p>
           </div>
 
           {process.error && <Alert variant="error" className="mt-4">{process.error}</Alert>}
@@ -76,9 +76,9 @@ export default function WordToPdf() {
           {result ? (
             <ResultCard result={result} onReset={reset} className="mt-4" />
           ) : (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="text-[11px] text-muted dark:text-white/40">DOCX → PDF · rendered in this tab</p>
-              <Button variant="accent" size="lg" icon={<Sparkles className="size-4" />} onClick={() => void run()} loading={process.status === 'working'}>
+            <div className="border-t border-line pt-4 mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted ">DOCX → PDF · rendered in this tab</p>
+              <Button variant="accent" size="lg" onClick={() => void run()} loading={process.status === 'working'}>
                 {t('common.process')}
               </Button>
             </div>

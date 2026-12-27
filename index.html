@@ -5,29 +5,60 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b0d17" />
+    <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
-      content="DocuFlow is a free, private, all-in-one document toolkit. Merge, split and compress PDFs, edit images, convert documents and more — right in your browser."
+      content="31 free tools for PDFs, images and documents. The work happens in your browser tab, so your files never leave your device."
     />
-    <meta property="og:title" content="DocuFlow — Every Document Tool. One Free Platform." />
+    <meta property="og:title" content="FileMint: free PDF, image and document tools" />
     <meta
       property="og:description"
-      content="31 genuinely useful document tools that run in your browser. Free forever, no account, no uploads."
+      content="Fresh files, made right here. 31 free tools that run in your browser, with no account and no uploads."
     />
     <meta property="og:type" content="website" />
     <meta name="color-scheme" content="light dark" />
-    <title>DocuFlow — Every Document Tool. One Free Platform.</title>
+    <title>FileMint: free PDF, image and document tools</title>
     <script>
       try {
         const theme = localStorage.getItem('docuflow-theme')
         const dark = theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches)
         if (dark) document.documentElement.classList.add('dark')
       } catch {}
+      // The loader shows only with motion on, and can never outlive five seconds.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('is-loading')
+        setTimeout(() => {
+          document.documentElement.classList.remove('is-loading')
+          document.getElementById('loader')?.remove()
+        }, 5000)
+      }
     </script>
     <meta name="google-site-verification" content="Fq4e66vxUBv8M3VtvLEUn6jTS4K_gnTAMb9DbjCg7W8" />
+    <style>
+      #loader { display: none }
+      .is-loading #loader { display: block; position: fixed; inset: 0; z-index: 90; color: #12372a }
+      .is-loading body { overflow: hidden }
+      #loader > i { position: absolute; inset: 0; background: #d3eddf }
+      #loader > i + i { background: #b9e4cd }
+      #loader svg { position: absolute; left: 50%; top: 50%; height: 132px; width: 107px; margin: -66px 0 0 -53.5px; overflow: visible; transform-origin: 0 0 }
+      #loader b { position: absolute; left: 50%; top: calc(50% + 92px); width: 6em; margin-left: -3em; text-align: center; font: 500 17px/1 'Funnel Display Variable', system-ui, sans-serif; font-variant-numeric: tabular-nums }
+      .is-loading .logo-mark { opacity: 0 }
+    </style>
   </head>
   <body>
+    <div id="loader" aria-hidden="true">
+      <i></i><i></i>
+      <svg viewBox="8 3 47 58">
+        <path d="M15 4h20l19 19v31a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6Z" fill="none" stroke="currentColor" stroke-width="1.2" />
+        <clipPath id="loader-fill"><rect x="0" y="3" width="64" height="58" style="transform: translateY(100%)" /></clipPath>
+        <g clip-path="url(#loader-fill)">
+          <path data-page fill-rule="evenodd" fill="currentColor" d="M15 4h20l19 19v31a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6Z" />
+        </g>
+        <path data-leaf d="M19 50c0-17 9-25 26-25 0 17-9 25-26 25Z" fill="#b9e4cd" style="transform: translate(19px, 50px) scale(0) translate(-19px, -50px)" />
+        <path data-vein d="m16 53 17-17" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0" />
+      </svg>
+      <b>0%</b>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

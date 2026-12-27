@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { diffWordsWithSpace, type Change } from 'diff'
-import { ArrowLeftRight, Columns2, Rows3, Sparkles } from 'lucide-react'
+import { ArrowLeftRight, Columns2, Rows3 } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
 import { Button } from '../../components/ui/Button'
 import { Segmented } from '../../components/ui/Field'
 import { cn, formatNumber } from '../../lib/utils'
 
-const sampleA = `DocuFlow keeps your files on your device.
+const sampleA = `FileMint keeps your files on your device.
 
 Every tool runs locally in the browser, so a private contract never leaves your computer. No account is required.`
 
-const sampleB = `DocuFlow keeps your documents on your device.
+const sampleB = `FileMint keeps your documents on your device.
 
 Every tool runs entirely in the browser, so a private contract never leaves your computer. No account or sign-up is required, and there are no uploads.`
 
@@ -50,7 +50,7 @@ export default function TextComparison() {
   return (
     <Workbench>
       <div className="grid gap-4 lg:grid-cols-2">
-        <WorkbenchSection title={t('toolUi.firstText')} icon={<span className="grid size-4 place-items-center rounded bg-red-100 text-[9px] font-bold text-red-700 dark:bg-red-500/15 dark:text-red-300">A</span>}>
+        <WorkbenchSection title={t('toolUi.firstText')} icon={<span className="grid size-4 place-items-center rounded bg-red-100 text-sm font-semibold text-red-700 dark:bg-red-500/15 dark:text-red-300">A</span>}>
           <textarea
             value={first}
             onChange={(event) => {
@@ -63,7 +63,7 @@ export default function TextComparison() {
             spellCheck={false}
           />
         </WorkbenchSection>
-        <WorkbenchSection title={t('toolUi.secondText')} icon={<span className="grid size-4 place-items-center rounded bg-emerald-100 text-[9px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">B</span>}>
+        <WorkbenchSection title={t('toolUi.secondText')} icon={<span className="grid size-4 place-items-center rounded bg-emerald-100 text-sm font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">B</span>}>
           <textarea
             value={second}
             onChange={(event) => {
@@ -78,12 +78,11 @@ export default function TextComparison() {
         </WorkbenchSection>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
+      <div className="border-t border-line pt-4 mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="accent"
             size="md"
-            icon={<Sparkles className="size-4" />}
             onClick={() => setCompared(true)}
             disabled={!first && !second}
           >
@@ -119,7 +118,7 @@ export default function TextComparison() {
 
       {compared && (
         <div className="mt-5">
-          <div className="mb-3 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-sm font-semibold">
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
               <span className="size-1.5 rounded-full bg-emerald-500" />
               {formatNumber(stats.added, i18n.language)} {t('toolUi.added')}
@@ -128,7 +127,7 @@ export default function TextComparison() {
               <span className="size-1.5 rounded-full bg-red-500" />
               {formatNumber(stats.removed, i18n.language)} {t('toolUi.removed')}
             </span>
-            <span className="text-muted dark:text-white/35">
+            <span className="text-muted ">
               {stats.total === 0 ? t('toolUi.noDifferences') : t('toolUi.differences', { count: stats.total })}
             </span>
           </div>
@@ -139,7 +138,7 @@ export default function TextComparison() {
               <DiffPane title={t('toolUi.secondText')} tokens={rightTokens} />
             </div>
           ) : (
-            <div className="rounded-2xl border border-line bg-white/70 p-5 dark:border-white/10 dark:bg-white/[0.03]">
+            <div className="border-t border-line pt-4">
               <p className="whitespace-pre-wrap text-[13px] leading-7 text-ink-soft dark:text-white/65">
                 {changes.map((change, index) => (
                   <span
@@ -165,10 +164,10 @@ export default function TextComparison() {
 function DiffPane({ title, tokens }: { title: string; tokens: Change[] }) {
   const { t } = useTranslation()
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-white/70 dark:border-white/10 dark:bg-white/[0.03]">
+    <div className="overflow-hidden rounded-leaf border border-line bg-white/70 dark:border-white/10 dark:bg-white/[0.03]">
       <div className="flex items-center justify-between border-b border-line px-4 py-2.5 dark:border-white/10">
-        <p className="text-[11px] font-bold text-ink dark:text-white/70">{title}</p>
-        <span className="inline-flex items-center gap-1 text-[9px] font-bold tracking-wide text-muted uppercase dark:text-white/30">
+        <p className="text-sm font-semibold text-ink dark:text-white/70">{title}</p>
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-muted ">
           {tokens.length ? <Columns2 className="size-2.5" aria-hidden="true" /> : <Rows3 className="size-2.5" aria-hidden="true" />}
           diff
         </span>
@@ -185,7 +184,7 @@ function DiffPane({ title, tokens }: { title: string; tokens: Change[] }) {
             {change.value}
           </span>
         ))}
-        {!tokens.length && <span className="text-muted dark:text-white/30">{t('toolUi.noDifferences')}</span>}
+        {!tokens.length && <span className="text-muted ">{t('toolUi.noDifferences')}</span>}
       </p>
     </div>
   )

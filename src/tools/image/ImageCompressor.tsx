@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ImageDown, Sparkles } from 'lucide-react'
+import { ImageDown } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, SettingsCard, PreviewFrame } from '../../components/ui/Workbench'
 import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
@@ -109,21 +109,21 @@ export default function ImageCompressor() {
                 {previewUrl ? (
                   <img src={previewUrl} alt={t('common.preview')} className="max-h-80 rounded-lg object-contain" />
                 ) : (
-                  <div className="flex flex-col items-center gap-2 text-xs font-semibold text-muted dark:text-white/35">
+                  <div className="flex flex-col items-center gap-2 text-sm font-semibold text-muted ">
                     <span className="size-5 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
                     {previewing ? t('common.processing') : t('common.preview')}
                   </div>
                 )}
               </PreviewFrame>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <div className="rounded-xl border border-line bg-white/60 px-3 py-2.5 dark:border-white/10 dark:bg-white/[0.03]">
-                  <p className="text-[9px] font-bold tracking-wide text-muted uppercase dark:text-white/30">{t('common.originalSize')}</p>
-                  <p className="mt-0.5 text-sm font-bold text-ink dark:text-white">{formatBytes(file.size)}</p>
+                <div className="border-t border-line pt-4">
+                  <p className="text-sm font-semibold text-muted ">{t('common.originalSize')}</p>
+                  <p className="mt-0.5 text-sm font-semibold text-ink dark:text-white">{formatBytes(file.size)}</p>
                 </div>
-                <div className="rounded-xl border border-line bg-white/60 px-3 py-2.5 dark:border-white/10 dark:bg-white/[0.03]">
-                  <p className="text-[9px] font-bold tracking-wide text-muted uppercase dark:text-white/30">{t('common.newSize')}</p>
-                  <p className="mt-0.5 text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                    {previewSize ? formatBytes(previewSize) : previewing ? '…' : '—'}
+                <div className="border-t border-line pt-4">
+                  <p className="text-sm font-semibold text-muted ">{t('common.newSize')}</p>
+                  <p className="mt-0.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                    {previewSize ? formatBytes(previewSize) : previewing ? '…' : 'n/a'}
                   </p>
                 </div>
               </div>
@@ -166,7 +166,7 @@ export default function ImageCompressor() {
                 />
               </Field>
               {format === 'png' && (
-                <p className="rounded-xl border border-amber-200/70 bg-amber-50/60 p-3 text-[10px] leading-relaxed text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/[0.06] dark:text-amber-200">
+                <p className="rounded-xl border border-amber-200/70 bg-amber-50/60 p-3 text-sm leading-relaxed text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/[0.06] dark:text-amber-200">
                   PNG is lossless, so quality has no effect. Choose WebP or JPG for a much smaller file.
                 </p>
               )}
@@ -182,9 +182,9 @@ export default function ImageCompressor() {
           {result ? (
             <ResultCard result={result} originalSize={file.size} onReset={reset} preview />
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="text-[11px] text-muted dark:text-white/40">{t('toolUi.imageNote')}</p>
-              <Button variant="accent" size="lg" icon={<Sparkles className="size-4" />} onClick={() => void run()} loading={process.status === 'working'}>
+            <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted ">{t('toolUi.imageNote')}</p>
+              <Button variant="accent" size="lg" onClick={() => void run()} loading={process.status === 'working'}>
                 {t('common.process')}
               </Button>
             </div>

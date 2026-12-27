@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Eye, EyeOff, LockKeyhole, ShieldCheck, Sparkles } from 'lucide-react'
+import { Eye, EyeOff, LockKeyhole, ShieldCheck } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
 import { PdfSource } from '../../components/tools/PdfSource'
 import { Button } from '../../components/ui/Button'
@@ -80,7 +80,7 @@ export default function ProtectPdf() {
 
       {file && (
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
+          <div className="border-t border-line pt-4">
             <Field label={t('toolUi.password')} htmlFor="protect-password" hint={t('toolUi.passwordHint')}>
               <div className="relative">
                 <input
@@ -114,18 +114,18 @@ export default function ProtectPdf() {
               />
             </Field>
             {(passwordError || confirmError) && (
-              <p className="mt-2 text-[11px] font-semibold text-red-600 dark:text-red-300">{passwordError || confirmError}</p>
+              <p className="mt-2 text-sm font-semibold text-red-600 dark:text-red-300">{passwordError || confirmError}</p>
             )}
           </div>
 
-          <div className="rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-            <p className="mb-1 text-[13px] font-bold text-ink dark:text-white">{t('toolUi.permissions')}</p>
+          <div className="border-t border-line pt-4">
+            <p className="mb-1 text-sm font-semibold text-ink dark:text-white">{t('toolUi.permissions')}</p>
             <Toggle checked={allowPrinting} onChange={setAllowPrinting} label={t('toolUi.allowPrinting')} />
             <Toggle checked={allowCopying} onChange={setAllowCopying} label={t('toolUi.allowCopying')} />
             <Toggle checked={allowModifying} onChange={setAllowModifying} label={t('toolUi.allowModifying')} />
             <div className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-200/60 bg-emerald-50/60 px-3 py-2 dark:border-emerald-500/20 dark:bg-emerald-500/[0.06]">
               <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-              <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-200">AES-256 · {t('toolUi.processingInBrowser')}</span>
+              <span className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">AES-256 · {t('toolUi.processingInBrowser')}</span>
             </div>
           </div>
 
@@ -137,14 +137,13 @@ export default function ProtectPdf() {
           {result ? (
             <ResultCard result={result} onReset={reset} className="sm:col-span-2" />
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 sm:col-span-2 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="max-w-md text-[11px] leading-relaxed text-muted dark:text-white/40">
-                {t('toolUi.encryptedNote')} DocuFlow cannot recover a lost password.
+            <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+              <p className="max-w-md text-sm leading-relaxed text-muted ">
+                {t('toolUi.encryptedNote')} FileMint cannot recover a lost password.
               </p>
               <Button
                 variant="accent"
                 size="lg"
-                icon={<Sparkles className="size-4" />}
                 onClick={() => void run()}
                 disabled={!valid}
                 loading={process.status === 'working'}

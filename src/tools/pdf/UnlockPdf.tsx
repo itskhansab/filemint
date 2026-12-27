@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Eye, EyeOff, ShieldAlert, Sparkles, UnlockKeyhole } from 'lucide-react'
+import { Eye, EyeOff, ShieldAlert, UnlockKeyhole } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
 import { PdfSource } from '../../components/tools/PdfSource'
 import { Button } from '../../components/ui/Button'
@@ -65,7 +65,7 @@ export default function UnlockPdf() {
 
       {file && (
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
+          <div className="border-t border-line pt-4">
             <Field label={t('toolUi.password')} htmlFor="unlock-password" hint={t('toolUi.unlockNote')}>
               <div className="relative">
                 <input
@@ -87,12 +87,12 @@ export default function UnlockPdf() {
                 </button>
               </div>
             </Field>
-            <p className="mt-3 text-[10px] leading-relaxed text-muted dark:text-white/35">
+            <p className="mt-3 text-sm leading-relaxed text-muted ">
               If the PDF opens without a password but restricts editing or printing, leave this field empty and try again.
             </p>
           </div>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-amber-200/70 bg-amber-50/60 p-4 dark:border-amber-500/20 dark:bg-amber-500/[0.06]">
+          <label className="flex cursor-pointer items-start gap-3 rounded-leaf border border-amber-200/70 bg-amber-50/60 p-4 dark:border-amber-500/20 dark:bg-amber-500/[0.06]">
             <input
               type="checkbox"
               checked={authorized}
@@ -100,11 +100,11 @@ export default function UnlockPdf() {
               className="mt-0.5 size-4 accent-brand-600"
             />
             <span>
-              <span className="flex items-center gap-1.5 text-[12px] font-bold text-amber-900 dark:text-amber-200">
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-amber-900 dark:text-amber-200">
                 <ShieldAlert className="size-3.5" aria-hidden="true" />
                 {t('toolUi.authorized')}
               </span>
-              <span className="mt-1 block text-[10px] leading-relaxed text-amber-800/70 dark:text-amber-200/50">
+              <span className="mt-1 block text-sm leading-relaxed text-amber-800/70 dark:text-amber-200/50">
                 {t('toolUi.authorizedHint')}
               </span>
             </span>
@@ -118,12 +118,11 @@ export default function UnlockPdf() {
           {result ? (
             <ResultCard result={result} onReset={reset} className="sm:col-span-2" />
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 sm:col-span-2 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="text-[11px] text-muted dark:text-white/40">The password is used only in this tab and is never stored.</p>
+            <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+              <p className="text-sm text-muted ">The password is used only in this tab and is never stored.</p>
               <Button
                 variant="accent"
                 size="lg"
-                icon={<Sparkles className="size-4" />}
                 onClick={() => void run()}
                 disabled={!authorized}
                 loading={process.status === 'working'}

@@ -1,7 +1,8 @@
-import { useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FileUp, Lock, UploadCloud } from 'lucide-react'
+import { takePendingFile } from '../../lib/pendingFile'
 import { cn, formatBytes, getExtension } from '../../lib/utils'
+import { Mark } from '../brand/Sheet'
 
 type FileDropProps = {
   accept: string
@@ -73,6 +74,14 @@ export function FileDrop({
     if (messages.length) onRejected?.(messages)
   }
 
+  // A file added on the home page opens here straight away.
+  useEffect(() => {
+    if (disabled) return
+    const file = takePendingFile((candidate) => Boolean(accept) && !accept.includes('*/*') && matchesAccept(candidate, accept))
+    if (file) handleFiles([file])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const onDrop = (event: DragEvent<HTMLButtonElement>) => {
     event.preventDefault()
     dragDepth.current = 0
@@ -128,41 +137,21 @@ export function FileDrop({
           disabled && 'pointer-events-none opacity-50',
         )}
       >
-        <span
-          className={cn(
-            'relative mb-4 grid place-items-center rounded-2xl border border-line bg-white text-brand-600 shadow-soft transition-transform duration-300 group-hover:-translate-y-0.5 dark:border-white/10 dark:bg-white/[0.06] dark:text-brand-300',
-            compact ? 'size-11' : 'size-14',
-          )}
-        >
-          {dragging ? (
-            <FileUp className={compact ? 'size-5' : 'size-6'} aria-hidden="true" />
-          ) : (
-            <UploadCloud className={compact ? 'size-5' : 'size-6'} aria-hidden="true" />
-          )}
-          <span className="absolute -end-1 -bottom-1 grid size-5 place-items-center rounded-full bg-emerald-500 text-white ring-2 ring-white dark:ring-[#111420]">
-            <Lock className="size-2.5" aria-hidden="true" />
-          </span>
+        <span className="mb-5 flex items-end transition-transform duration-300 ease-out group-hover:-translate-y-1" aria-hidden="true">
+          <Mark className={cn('text-brand-600 dark:text-brand-300', compact ? 'h-10' : 'h-14')} />
         </span>
-        <span className={cn('font-display font-bold tracking-tight text-ink dark:text-white', compact ? 'text-base' : 'text-lg')}>
+        <span className={cn('font-display font-medium tracking-[-0.035em] text-ink', compact ? 'text-xl' : 'text-3xl')}>
           {dragging ? t('common.dragActive') : (title ?? (multiple ? t('common.dragDropMulti') : t('common.dragDrop')))}
         </span>
-        <span className="mt-1 text-[13px] font-medium text-muted dark:text-white/45">
-          {hint ?? t('common.orBrowse')}
-        </span>
-        <span className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3.5 text-xs font-bold text-ink shadow-sm transition-colors group-hover:border-brand-300 dark:border-white/10 dark:bg-white/[0.06] dark:text-white">
-          {browseLabel ?? t('common.browse')}
-        </span>
-        <span className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-semibold text-muted dark:text-white/35">
+        <span className="mt-1.5 text-base text-muted">{hint ?? t('common.orBrowse')}</span>
+        <span className="btn btn-accent btn-md mt-6">{browseLabel ?? t('common.browse')}</span>
+        <span className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm text-muted">
           <span>
             {t('common.supported')}: {formats}
           </span>
-          <span className="hidden size-1 rounded-full bg-current opacity-30 sm:block" aria-hidden="true" />
           <span>
             {multiple ? t('common.maxSizeEach') : t('common.maxSize')}: {maxSizeLabel}
           </span>
-        </span>
-        <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold tracking-wide text-emerald-600 uppercase dark:text-emerald-400">
-          <Lock className="size-2.5" aria-hidden="true" /> {t('common.toolPrivacyShort')}
         </span>
       </button>
       {maxSizeBytes && <p className="sr-only">Maximum file size {formatBytes(maxSizeBytes)}</p>}

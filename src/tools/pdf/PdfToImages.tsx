@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Images, Sparkles } from 'lucide-react'
+import { Images } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
 import { PdfSource } from '../../components/tools/PdfSource'
 import { Button } from '../../components/ui/Button'
@@ -67,7 +67,7 @@ export default function PdfToImages() {
 
       {file && (
         <div className="mt-5">
-          <div className="grid gap-4 rounded-2xl border border-line bg-canvas/60 p-4 sm:grid-cols-3 dark:border-white/10 dark:bg-white/[0.02]">
+          <div className="border-t border-line pt-4 grid gap-4 sm:grid-cols-3">
             <Field label={t('toolUi.outputFormat')}>
               <Segmented
                 value={format}
@@ -96,10 +96,10 @@ export default function PdfToImages() {
                 <input type="range" min={0.5} max={1} step={0.05} value={quality} onChange={(event) => setQuality(Number(event.target.value))} className="w-full" />
               </Field>
             ) : (
-              <div className="flex items-end pb-1 text-[10px] text-muted dark:text-white/30">PNG is lossless · larger files</div>
+              <div className="flex items-end pb-1 text-sm text-muted ">PNG is lossless · larger files</div>
             )}
           </div>
-          <p className="mt-2 text-[11px] text-muted dark:text-white/35">{t('toolUi.pdfToImagesNote')}</p>
+          <p className="mt-2 text-sm text-muted ">{t('toolUi.pdfToImagesNote')}</p>
 
           {process.error && <Alert variant="error" className="mt-4">{process.error}</Alert>}
           {process.status === 'working' && (
@@ -115,14 +115,13 @@ export default function PdfToImages() {
               className="mt-4"
             />
           ) : (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="text-[11px] text-muted dark:text-white/40">
+            <div className="border-t border-line pt-4 mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted ">
                 {pageCount ? `${pageCount} ${t('common.pages').toLowerCase()}` : ''} · {format.toUpperCase()} · {scale}×
               </p>
               <Button
                 variant="accent"
                 size="lg"
-                icon={<Sparkles className="size-4" />}
                 onClick={() => void run()}
                 loading={process.status === 'working'}
               >

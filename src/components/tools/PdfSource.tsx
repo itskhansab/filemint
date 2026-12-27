@@ -58,13 +58,13 @@ export function PdfSource({
             <button
               type="button"
               onClick={() => onFile(null)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white/60 px-2.5 py-1.5 text-[10px] font-bold text-muted transition-colors hover:border-brand-300 hover:text-ink dark:border-white/10 dark:bg-white/[0.03] dark:text-white/40 dark:hover:border-brand-400/30 dark:hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white/60 px-2.5 py-1.5 text-sm font-semibold text-muted transition-colors hover:border-brand-300 hover:text-ink dark:border-white/10 dark:bg-white/[0.03]  dark:hover:border-brand-400/30 dark:hover:text-white"
             >
               <Lock className="size-2.5" aria-hidden="true" />
               {t('common.chooseFile')}
             </button>
             {loading && (
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-muted dark:text-white/35">
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted ">
                 <LoaderCircle className="size-3 animate-spin" aria-hidden="true" />
                 {t('toolUi.scanning')}
               </span>

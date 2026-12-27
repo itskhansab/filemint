@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { PageShell, InfoSection, InfoLinks } from '../components/layout/PageShell'
+import { InfoPage } from '../components/layout/InfoPage'
 
 export default function PrivacyPage() {
   const { t } = useTranslation()
@@ -14,18 +14,11 @@ export default function PrivacyPage() {
   ]
 
   return (
-    <PageShell
-      eyebrow={t('privacyPage.eyebrow')}
+    <InfoPage
       title={t('privacyPage.title')}
       intro={t('privacyPage.intro')}
       updated={t('privacyPage.updated')}
-      aside={<InfoLinks links={sections.map((section) => ({ to: `#${section.id}`, label: section.title }))} />}
-    >
-      {sections.map((section) => (
-        <InfoSection key={section.id} id={section.id} title={section.title}>
-          <p>{section.text}</p>
-        </InfoSection>
-      ))}
-    </PageShell>
+      sections={sections}
+    />
   )
 }

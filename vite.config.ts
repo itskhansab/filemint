@@ -1,9 +1,11 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
     react(),
     tailwindcss(),
@@ -11,12 +13,12 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'icons/*.png'],
       manifest: {
-        name: 'DocuFlow — Free Document Toolkit',
-        short_name: 'DocuFlow',
+        name: 'FileMint: free file tools',
+        short_name: 'FileMint',
         description:
-          'A free, private, all-in-one document toolkit. Merge, split and compress PDFs, edit images, convert documents and more — right in your browser.',
-        theme_color: '#0b0d17',
-        background_color: '#f6f7fb',
+          '31 free tools for PDFs, images and documents. The work happens in your browser tab, so your files never leave your device.',
+        theme_color: '#ffffff',
+        background_color: '#b9e4cd',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '/',
@@ -34,7 +36,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/],

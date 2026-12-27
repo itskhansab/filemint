@@ -60,11 +60,11 @@ export function PageGrid({
   }
 
   return (
-    <div className={cn('rounded-2xl border border-line bg-white/60 p-4 dark:border-white/10 dark:bg-white/[0.025]', className)}>
+    <div className={cn('border-t border-line pt-4', className)}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[13px] font-bold text-ink dark:text-white">
+        <p className="text-sm font-semibold text-ink dark:text-white">
           {t('toolUi.selectedPages')}{' '}
-          <span className="ms-1 rounded-md bg-brand-50 px-1.5 py-0.5 text-[11px] text-brand-700 dark:bg-brand-500/15 dark:text-brand-200">
+          <span className="ms-1 rounded-md bg-brand-50 px-1.5 py-0.5 text-sm text-brand-700 dark:bg-brand-500/15 dark:text-brand-200">
             {selected.size}
           </span>
         </p>
@@ -72,7 +72,7 @@ export function PageGrid({
           <button
             type="button"
             onClick={() => onChange(new Set(pages))}
-            className="text-[11px] font-bold text-brand-600 hover:underline dark:text-brand-300"
+            className="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-300"
           >
             {t('common.selectAll')}
           </button>
@@ -81,7 +81,7 @@ export function PageGrid({
             type="button"
             onClick={() => onChange(new Set())}
             disabled={!allowEmpty && selected.size <= 1}
-            className="text-[11px] font-bold text-muted hover:text-ink disabled:opacity-40 dark:hover:text-white"
+            className="text-sm font-semibold text-muted hover:text-ink disabled:opacity-40 dark:hover:text-white"
           >
             {t('toolUi.clearSelection')}
           </button>
@@ -99,14 +99,14 @@ export function PageGrid({
             }
           }}
           placeholder={t('common.pageRangeHint')}
-          className="input h-9 text-xs"
+          className="input h-9 text-sm"
           aria-label={t('common.pageRangeHint')}
         />
         <button type="button" onClick={applyRange} className="btn btn-secondary btn-sm shrink-0">
           {t('common.apply')}
         </button>
       </div>
-      {rangeError && <p className="mb-2 text-[11px] font-semibold text-red-600 dark:text-red-300">{rangeError}</p>}
+      {rangeError && <p className="mb-2 text-sm font-semibold text-red-600 dark:text-red-300">{rangeError}</p>}
 
       <div className="grid max-h-56 grid-cols-[repeat(auto-fill,minmax(38px,1fr))] gap-1.5 overflow-y-auto pe-1">
         {pages.map((page) => {
@@ -119,10 +119,10 @@ export function PageGrid({
               aria-pressed={active}
               aria-label={t('toolUi.pageNumber', { number: page })}
               className={cn(
-                'relative grid h-9 place-items-center rounded-lg border text-[11px] font-bold transition-all',
+                'relative grid h-9 place-items-center rounded-lg border text-sm font-semibold transition-all',
                 active
-                  ? 'border-brand-500 bg-brand-500 text-white shadow-sm'
-                  : 'border-line bg-white text-muted hover:border-brand-300 hover:text-ink dark:border-white/10 dark:bg-white/[0.04] dark:text-white/50 dark:hover:border-brand-400/40 dark:hover:text-white',
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-line bg-white text-muted hover:border-brand-300 hover:text-ink dark:border-white/10 dark:bg-white/[0.04]  dark:hover:border-brand-400/40 dark:hover:text-white',
               )}
             >
               {page}
@@ -131,7 +131,7 @@ export function PageGrid({
           )
         })}
       </div>
-      <p className="mt-2 flex items-center gap-1 text-[10px] text-muted dark:text-white/35">
+      <p className="mt-2 flex items-center gap-1 text-sm text-muted ">
         <RotateCcw className="size-2.5" aria-hidden="true" />
         {t('common.pageRangeHint')}
       </p>

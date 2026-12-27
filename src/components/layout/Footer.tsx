@@ -1,128 +1,138 @@
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { ArrowUp, Download, Github, Lock, Sparkles } from 'lucide-react'
-import { Logo } from '../ui/Logo'
+import { toolsBySlug } from '../../data/tools'
+import { mix, reducedMotion, span, useScrub } from '../../lib/scroll'
 import { useInstallPrompt } from '../../lib/useInstallPrompt'
-import { languages } from '../../i18n'
-import { tools } from '../../data/tools'
+import { Mark, Sheet } from '../brand/Sheet'
+import { Button } from '../glass/button'
 
+const filed = ['merge-pdf', 'pdf-to-word', 'image-compressor', 'qr-code-generator', 'rotate-pdf', 'image-resizer', 'csv-viewer']
+
+/** The end of every page is a folder. Sheets stand in it and drop in as you scroll. */
 export function Footer() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { available, install } = useInstallPrompt()
-  const year = new Date().getFullYear()
+  const root = useRef<HTMLElement>(null)
+  const fan = useRef<HTMLDivElement>(null)
+  const word = useRef<HTMLDivElement>(null)
+  const folder = useRef<HTMLDivElement>(null)
+
+  useScrub(folder, ({ enter }) => {
+    if (!fan.current || reducedMotion()) return
+    const drop = span(enter, 0.06, 0.62)
+    Array.from(fan.current.children).forEach((child, index) => {
+      const sheet = child as HTMLElement
+      const side = index - (filed.length - 1) / 2
+      sheet.style.translate = `0 ${mix(2 + side * side * 2.2, 62 + (index % 3) * 5, drop)}%`
+      sheet.style.rotate = `${side * mix(7, 1.2, drop)}deg`
+    })
+  })
+
+  // The name is printed letter by letter over the last stretch of the page.
+  useScrub(root, () => {
+    if (!word.current || reducedMotion()) return
+    const left = document.documentElement.scrollHeight - window.innerHeight - window.scrollY
+    const done = 1 - left / (window.innerHeight * 0.45)
+    const [mark, name] = word.current.children
+    ;[mark, ...name.children].forEach((part, index) => {
+      ;(part as HTMLElement).style.translate = `0 ${mix(105, 0, span(done, index * 0.07, 0.36 + index * 0.07))}%`
+    })
+  })
+
+  const columns = [
+    {
+      title: t('footer.product'),
+      links: [
+        ['/#tools', t('footer.allTools')],
+        ['/?category=pdf#tools', t('footer.pdfTools')],
+        ['/?category=image#tools', t('footer.imageTools')],
+        ['/#how-it-works', t('footer.howItWorks')],
+      ],
+    },
+    {
+      title: t('footer.resources'),
+      links: [
+        ['/about', t('footer.about')],
+        ['/faq', t('footer.faq')],
+        ['/security', t('footer.security')],
+      ],
+    },
+    {
+      title: t('footer.legal'),
+      links: [
+        ['/privacy', t('footer.privacy')],
+        ['/terms', t('footer.terms')],
+      ],
+    },
+  ]
 
   return (
-    <footer className="relative mt-24 border-t border-line bg-white/40 dark:border-white/[0.06] dark:bg-[#080a10]/60">
-      <div className="container-page">
-        <div className="flex flex-col gap-6 border-b border-line py-10 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.06]">
-          <div className="flex items-start gap-3">
-            <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300">
-              <Lock className="size-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="font-display text-lg font-bold tracking-tight text-ink dark:text-white">{t('footer.noAccounts')}</p>
-              <p className="mt-0.5 text-sm text-muted dark:text-white/45">{t('footer.tagline')}</p>
-            </div>
-          </div>
-          {available && (
-            <button type="button" onClick={() => void install()} className="btn btn-secondary btn-md shrink-0">
-              <Download className="size-4" aria-hidden="true" />
-              {t('footer.install')}
-            </button>
-          )}
-        </div>
-
-        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-          <div className="max-w-sm">
-            <Logo />
-            <p className="mt-4 text-sm leading-relaxed text-muted dark:text-white/45">{t('footer.tagline')}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              <span className="badge">
-                <Sparkles className="size-2.5" aria-hidden="true" />
-                {t('common.localBadge')}
-              </span>
-              <span className="badge">{tools.length} {t('nav.tools').toLowerCase()}</span>
-              <span className="badge">{t('common.freeBadge')}</span>
-            </div>
-          </div>
-
-          <FooterColumn title={t('footer.product')}>
-            <FooterLink to="/#tools">{t('footer.allTools')}</FooterLink>
-            <FooterLink to="/?category=pdf#tools">{t('footer.pdfTools')}</FooterLink>
-            <FooterLink to="/?category=image#tools">{t('footer.imageTools')}</FooterLink>
-            <FooterLink to="/?category=productivity#tools">{t('footer.productivity')}</FooterLink>
-            <FooterLink to="/#how-it-works">{t('footer.howItWorks')}</FooterLink>
-          </FooterColumn>
-
-          <FooterColumn title={t('footer.resources')}>
-            <FooterLink to="/faq">{t('footer.faq')}</FooterLink>
-            <FooterLink to="/about">{t('footer.about')}</FooterLink>
-            <FooterLink to="/security">{t('footer.security')}</FooterLink>
-            <FooterLink to="/about#contact">{t('footer.contact')}</FooterLink>
-            <Link
-              to="/about"
-              className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-ink dark:text-white/45 dark:hover:text-white"
-            >
-              <Github className="size-3.5" aria-hidden="true" />
-              {t('common.openSource')}
-            </Link>
-          </FooterColumn>
-
-          <FooterColumn title={t('footer.legal')}>
-            <FooterLink to="/privacy">{t('footer.privacy')}</FooterLink>
-            <FooterLink to="/security">{t('footer.security')}</FooterLink>
-            <FooterLink to="/terms">{t('footer.terms')}</FooterLink>
-            <FooterLink to="/privacy#cookies">{t('privacyPage.storageTitle')}</FooterLink>
-          </FooterColumn>
-        </div>
-
-        <div className="flex flex-col gap-5 border-t border-line py-7 dark:border-white/[0.06]">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-xs text-muted dark:text-white/35">{t('footer.copyright', { year })}</p>
-            <div className="flex flex-wrap items-center gap-1">
-              {languages.map((language) => (
-                <button
-                  key={language.code}
-                  type="button"
-                  onClick={() => void i18n.changeLanguage(language.code)}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-bold transition-colors ${
-                    i18n.language === language.code
-                      ? 'bg-ink/[0.06] text-ink dark:bg-white/10 dark:text-white'
-                      : 'text-muted hover:text-ink dark:text-white/35 dark:hover:text-white'
-                  }`}
-                  aria-pressed={i18n.language === language.code}
-                >
-                  {language.native}
-                </button>
+    <footer ref={root} className="relative z-10 overflow-hidden bg-canvas pt-20 sm:pt-28">
+      <div className="container-page text-center">
+        <p className="section-title">{t('home.closeTitle')}</p>
+        <p className="mt-4 text-lg text-muted">{t('home.closeText')}</p>
+        <Button asChild size="lg" className="mt-7 h-13 px-7">
+          <Link to="/#tools">{t('home.browseAll')}</Link>
+        </Button>
+      </div>
+      <div ref={fan} className="mx-auto mt-12 flex max-w-[980px] justify-center px-5 sm:mt-16">
+        {filed.map((slug, index) => (
+          <Link
+            key={slug}
+            to={`/tools/${slug}`}
+            aria-label={t(toolsBySlug.get(slug)!.nameKey)}
+            className="group -mx-[1.2%] block w-[17%] shrink-0 origin-bottom max-sm:w-[27%] max-sm:-mx-[4%]"
+            style={{ translate: `0 ${20 + (index % 3) * 5}%`, rotate: `${(index - 3) * 3}deg` }}
+          >
+            <Sheet slug={slug} className="transition-[translate] duration-300 ease-out group-hover:-translate-y-[9%] group-focus-visible:-translate-y-[9%]" />
+          </Link>
+        ))}
+      </div>
+      <div ref={folder} className="relative -mt-[4vw] text-white">
+        <svg viewBox="0 0 1440 56" preserveAspectRatio="none" className="block h-8 w-full text-pine sm:h-14 rtl:-scale-x-100" aria-hidden="true">
+          <path d="M0 57V28C0 12 12 0 28 0h330c14 0 22 5 31 15l14 15c8 9 16 13 28 13h981c16 0 28 6 28 14Z" fill="currentColor" />
+        </svg>
+        <div className="-mt-px bg-pine">
+          <div className="container-page pt-12 sm:pt-16">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+              <div className="max-lg:col-span-2">
+                <p className="max-w-[17em] text-xl leading-snug font-medium tracking-[-0.02em]">{t('footer.tagline')}</p>
+                {available && (
+                  <button type="button" onClick={() => void install()} className="btn btn-primary btn-md mt-6">
+                    {t('footer.install')}
+                  </button>
+                )}
+              </div>
+              {columns.map((column) => (
+                <nav key={column.title} aria-label={column.title} className="max-lg:first-of-type:row-span-2">
+                  <p className="text-sm text-brand-300">{column.title}</p>
+                  <ul className="mt-2.5">
+                    {column.links.map(([to, label]) => (
+                      <li key={to}>
+                        <Link to={to} className="inline-block py-1.5 font-medium underline decoration-transparent underline-offset-4 transition-colors hover:decoration-brand-300">
+                          {label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
               ))}
             </div>
-            <a href="#top" className="inline-flex items-center gap-1.5 text-[11px] font-bold text-muted transition-colors hover:text-ink dark:text-white/35 dark:hover:text-white">
-              {t('footer.backToTop')}
-              <ArrowUp className="size-3.5" aria-hidden="true" />
-            </a>
+            <div dir="ltr" className="@container mt-12 select-none sm:mt-20" aria-hidden="true">
+              <div ref={word} className="flex items-center justify-between overflow-clip text-[25.4cqw] leading-[0.95]">
+                <Mark className="h-[0.74em] shrink-0" />
+                <span className="flex font-display font-medium tracking-[-0.065em]">
+                  {[...'FileMint'].map((letter, index) => (
+                    <span key={index}>{letter}</span>
+                  ))}
+                </span>
+              </div>
+            </div>
+            <p className="mt-5 pb-7 text-sm sm:mt-6 sm:pb-8 text-[#b6cdc2]">{t('footer.copyright', { year: new Date().getFullYear() })}</p>
           </div>
-          <p className="text-[11px] text-muted/70 dark:text-white/25">{t('footer.madeWith')}</p>
         </div>
       </div>
     </footer>
-  )
-}
-
-function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <h2 className="mb-3 text-[11px] font-bold tracking-[0.14em] text-ink uppercase dark:text-white/70">{title}</h2>
-      <ul className="space-y-2.5">{children}</ul>
-    </div>
-  )
-}
-
-function FooterLink({ to, children }: { to: string; children: React.ReactNode }) {
-  return (
-    <li>
-      <Link to={to} className="text-sm text-muted transition-colors hover:text-ink dark:text-white/45 dark:hover:text-white">
-        {children}
-      </Link>
-    </li>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowDownUp, Sparkles } from 'lucide-react'
+import { ArrowDownUp } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, SettingsCard, PreviewFrame } from '../../components/ui/Workbench'
 import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
@@ -155,13 +155,13 @@ export default function WebpConverter() {
                     <input
                       value={background}
                       onChange={(event) => setBackground(event.target.value)}
-                      className="input font-mono text-xs uppercase"
+                      className="input font-mono text-sm"
                       aria-label={t('toolUi.background')}
                     />
                   </div>
                 </Field>
               )}
-              <p className="rounded-xl border border-line bg-white/50 p-3 text-[10px] leading-relaxed text-muted dark:border-white/10 dark:bg-white/[0.03] dark:text-white/40">
+              <p className="border-t border-line pt-4 text-sm leading-relaxed text-muted ">
                 WebP usually produces the smallest file while keeping transparency and good quality. All modern browsers can decode it.
               </p>
             </div>
@@ -176,11 +176,11 @@ export default function WebpConverter() {
           {result ? (
             <ResultCard result={result} originalSize={file.size} onReset={reset} preview />
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="text-[11px] text-muted dark:text-white/40">
+            <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted ">
                 {t('toolUi.outputFormat')}: {format.toUpperCase()} · quality {Math.round(quality * 100)}%
               </p>
-              <Button variant="accent" size="lg" icon={<Sparkles className="size-4" />} onClick={() => void run()} loading={process.status === 'working'}>
+              <Button variant="accent" size="lg" onClick={() => void run()} loading={process.status === 'working'}>
                 {t('common.process')}
               </Button>
             </div>

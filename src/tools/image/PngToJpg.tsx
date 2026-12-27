@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FileImage, Sparkles } from 'lucide-react'
+import { FileImage } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, SettingsCard, PreviewFrame } from '../../components/ui/Workbench'
 import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
@@ -130,14 +130,14 @@ export default function PngToJpg() {
                   <input
                     value={background}
                     onChange={(event) => setBackground(event.target.value)}
-                    className="input font-mono text-xs uppercase"
+                    className="input font-mono text-sm"
                     aria-label={t('toolUi.background')}
                   />
                 </div>
               </Field>
             </div>
           </SettingsCard>
-          <div className="mt-3 rounded-2xl border border-line bg-white/60 p-4 text-[11px] leading-relaxed text-muted dark:border-white/10 dark:bg-white/[0.03] dark:text-white/40">
+          <div className="border-t border-line pt-4 mt-3 text-sm leading-relaxed text-muted ">
             PNG → JPG is ideal for photos and web images. Text and sharp edges may show slight compression artifacts.
           </div>
           {process.error && <Alert variant="error" className="mt-3">{process.error}</Alert>}
@@ -150,9 +150,9 @@ export default function PngToJpg() {
           {result ? (
             <ResultCard result={result} originalSize={file.size} onReset={reset} preview />
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="text-[11px] text-muted dark:text-white/40">PNG → JPG · quality {Math.round(quality * 100)}%</p>
-              <Button variant="accent" size="lg" icon={<Sparkles className="size-4" />} onClick={() => void run()} loading={process.status === 'working'}>
+            <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted ">PNG → JPG · quality {Math.round(quality * 100)}%</p>
+              <Button variant="accent" size="lg" onClick={() => void run()} loading={process.status === 'working'}>
                 {t('common.process')}
               </Button>
             </div>

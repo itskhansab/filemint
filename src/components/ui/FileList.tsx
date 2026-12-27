@@ -1,6 +1,7 @@
-import { ArrowDown, ArrowUp, File as FileIcon, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn, formatBytes } from '../../lib/utils'
+import { Mark } from '../brand/Sheet'
 
 export type FileListItem = {
   id: string
@@ -21,20 +22,18 @@ export function FileList({
 }) {
   const { t } = useTranslation()
   return (
-    <ul className={cn('space-y-2', className)}>
+    <ul className={cn('border-t border-line', className)}>
       {items.map((item, index) => (
         <li
           key={item.id}
-          className="flex items-center gap-3 rounded-2xl border border-line bg-white/80 p-3 transition-colors hover:border-brand-200 dark:border-white/10 dark:bg-white/[0.035] dark:hover:border-brand-400/30"
+          className="flex items-center gap-3 border-b border-line py-3"
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300">
-            <FileIcon className="size-[18px]" aria-hidden="true" />
-          </span>
+          <Mark className="h-9 shrink-0 text-brand-600 dark:text-brand-300" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13px] font-bold text-ink dark:text-white" title={item.file.name}>
+            <span className="block truncate text-sm font-semibold text-ink dark:text-white" title={item.file.name}>
               {item.file.name}
             </span>
-            <span className="mt-0.5 block text-[11px] font-medium text-muted dark:text-white/40">
+            <span className="mt-0.5 block text-xs font-medium text-muted dark:text-muted">
               {formatBytes(item.file.size)}
               {item.meta ? ` · ${item.meta}` : ''}
             </span>
@@ -45,7 +44,7 @@ export function FileList({
                 type="button"
                 onClick={() => onMove(item.id, -1)}
                 disabled={index === 0}
-                className="grid size-7 place-items-center rounded-lg text-muted transition-colors hover:bg-ink/5 hover:text-ink disabled:opacity-25 dark:hover:bg-white/10 dark:hover:text-white"
+                className="grid size-9 place-items-center rounded-control text-muted transition-colors hover:bg-ink/5 hover:text-ink disabled:opacity-25 dark:hover:bg-white/10 dark:hover:text-white"
                 aria-label={`${t('toolUi.moveUp')}: ${item.file.name}`}
               >
                 <ArrowUp className="size-3.5" />
@@ -54,7 +53,7 @@ export function FileList({
                 type="button"
                 onClick={() => onMove(item.id, 1)}
                 disabled={index === items.length - 1}
-                className="grid size-7 place-items-center rounded-lg text-muted transition-colors hover:bg-ink/5 hover:text-ink disabled:opacity-25 dark:hover:bg-white/10 dark:hover:text-white"
+                className="grid size-9 place-items-center rounded-control text-muted transition-colors hover:bg-ink/5 hover:text-ink disabled:opacity-25 dark:hover:bg-white/10 dark:hover:text-white"
                 aria-label={`${t('toolUi.moveDown')}: ${item.file.name}`}
               >
                 <ArrowDown className="size-3.5" />
@@ -64,7 +63,7 @@ export function FileList({
           <button
             type="button"
             onClick={() => onRemove(item.id)}
-            className="grid size-8 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-300"
+            className="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-300"
             aria-label={t('toolUi.removeFile', { name: item.file.name })}
           >
             <X className="size-4" />

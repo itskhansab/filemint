@@ -54,18 +54,18 @@ export default function CharacterCounter() {
               className="textarea min-h-[340px] resize-y pe-16 text-[15px] leading-7"
               aria-label={t('common.enterText')}
             />
-            <span className="pointer-events-none absolute end-3 bottom-3 rounded-md bg-ink/[0.05] px-2 py-1 font-mono text-[10px] font-bold text-muted dark:bg-white/[0.07] dark:text-white/40">
+            <span className="pointer-events-none absolute end-3 bottom-3 rounded-md bg-ink/[0.05] px-2 py-1 font-mono text-sm font-semibold text-muted dark:bg-white/[0.07] ">
               {formatNumber(stats.total, i18n.language)}
             </span>
           </div>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted dark:text-white/35">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted ">
             <span>{formatNumber(stats.total, i18n.language)} {t('common.characters')}</span>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setText('')}
                 disabled={!text}
-                className="inline-flex items-center gap-1 font-bold text-muted hover:text-ink disabled:opacity-40 dark:hover:text-white"
+                className="inline-flex items-center gap-1 font-semibold text-muted hover:text-ink disabled:opacity-40 dark:hover:text-white"
               >
                 <Eraser className="size-3" aria-hidden="true" /> {t('common.clearAll')}
               </button>
@@ -73,7 +73,7 @@ export default function CharacterCounter() {
                 type="button"
                 onClick={() => void navigator.clipboard.writeText(text)}
                 disabled={!text}
-                className="inline-flex items-center gap-1 font-bold text-brand-600 hover:underline disabled:opacity-40 dark:text-brand-300"
+                className="inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline disabled:opacity-40 dark:text-brand-300"
               >
                 <Copy className="size-3" aria-hidden="true" /> {t('common.copy')}
               </button>
@@ -83,9 +83,9 @@ export default function CharacterCounter() {
         </WorkbenchSection>
 
         <div className="space-y-3">
-          <div className="rounded-2xl border border-line bg-white/60 p-4 dark:border-white/10 dark:bg-white/[0.03]">
+          <div className="border-t border-line pt-4">
             <div className="flex items-center justify-between gap-3">
-              <label htmlFor="char-limit" className="text-[11px] font-bold text-ink dark:text-white/70">
+              <label htmlFor="char-limit" className="text-sm font-semibold text-ink dark:text-white/70">
                 Character limit
               </label>
               <input
@@ -95,7 +95,7 @@ export default function CharacterCounter() {
                 max={100000}
                 value={limit}
                 onChange={(event) => setLimit(Math.max(1, Number(event.target.value) || 1))}
-                className="h-8 w-24 rounded-lg border border-line bg-white px-2 text-end text-xs font-bold text-ink dark:border-white/10 dark:bg-white/[0.06] dark:text-white"
+                className="h-8 w-24 rounded-lg border border-line bg-white px-2 text-end text-sm font-semibold text-ink dark:border-white/10 dark:bg-white/[0.06] dark:text-white"
               />
             </div>
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink/[0.06] dark:bg-white/10">
@@ -104,7 +104,7 @@ export default function CharacterCounter() {
                 style={{ width: `${Math.min(100, stats.percent)}%` }}
               />
             </div>
-            <p className="mt-2 text-[11px] font-semibold text-muted dark:text-white/40">
+            <p className="mt-2 text-sm font-semibold text-muted ">
               {stats.remaining >= 0
                 ? `${formatNumber(stats.remaining, i18n.language)} remaining`
                 : `${formatNumber(Math.abs(stats.remaining), i18n.language)} over limit`}
@@ -121,7 +121,7 @@ export default function CharacterCounter() {
             <Stat label={t('common.lines')} value={formatNumber(stats.lines, i18n.language)} />
             <Stat label={t('toolUi.bytes')} value={formatNumber(stats.bytes, i18n.language)} />
           </div>
-          <div className="rounded-2xl border border-line bg-white/60 p-4 text-[11px] leading-relaxed text-muted dark:border-white/10 dark:bg-white/[0.03] dark:text-white/40">
+          <div className="border-t border-line pt-4 text-sm leading-relaxed text-muted ">
             Character counts use grapheme clusters, so emoji and combined characters count as one visible character. UTF-8 bytes show storage size.
           </div>
         </div>

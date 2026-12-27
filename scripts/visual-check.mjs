@@ -1,8 +1,12 @@
 import { chromium } from 'playwright-core'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 
-const BASE = 'http://localhost:4173'
-const OUT = '/tmp/opencode/docuflow-test'
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] })
+const BASE = process.env.BASE ?? 'http://localhost:4173'
+const OUT = path.join(os.tmpdir(), 'filemint-test')
+fs.mkdirSync(OUT, { recursive: true })
+const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] })
 
 async function check(name, url, viewport, language = 'en') {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1 })

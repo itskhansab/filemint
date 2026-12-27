@@ -63,19 +63,19 @@ export function ImageSource({
   }
 
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-line bg-white/70 p-3 dark:border-white/10 dark:bg-white/[0.035]">
-      <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-[linear-gradient(45deg,rgba(16,18,28,0.04)_25%,transparent_25%,transparent_75%,rgba(16,18,28,0.04)_75%),linear-gradient(45deg,rgba(16,18,28,0.04)_25%,transparent_25%,transparent_75%,rgba(16,18,28,0.04)_75%)] bg-[length:12px_12px] bg-[position:0_0,6px_6px] dark:border-white/10">
+    <div className="border-t border-line pt-4 flex items-start gap-3">
+      <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-soft dark:border-white/10">
         {url ? <img src={url} alt="" className="max-h-full max-w-full object-contain" /> : <ImageIcon className="size-5 text-muted" />}
       </div>
       <div className="min-w-0 flex-1 pt-1">
-        <p className="truncate text-[13px] font-bold text-ink dark:text-white" title={file.name}>
+        <p className="truncate text-sm font-semibold text-ink dark:text-white" title={file.name}>
           {file.name}
         </p>
-        <p className="mt-0.5 text-[11px] text-muted dark:text-white/40">
+        <p className="mt-0.5 text-sm text-muted ">
           {formatBytes(file.size)}
           {dimensions ? ` · ${formatNumber(dimensions.width, i18n.language)} × ${formatNumber(dimensions.height, i18n.language)} px` : ''}
         </p>
-        <p className="mt-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">{t('toolUi.fileReady')}</p>
+        <p className="mt-1 text-sm font-semibold text-emerald-600 dark:text-emerald-400">{t('toolUi.fileReady')}</p>
       </div>
       <button
         type="button"

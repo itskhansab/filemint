@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Gauge, Minimize2, Sparkles } from 'lucide-react'
+import { Gauge, Minimize2 } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
 import { PdfSource } from '../../components/tools/PdfSource'
 import { Button } from '../../components/ui/Button'
@@ -73,32 +73,32 @@ export default function CompressPdf() {
 
       {file && (
         <div className="mt-5">
-          <div className="rounded-2xl border border-line bg-canvas/60 p-4 sm:p-5 dark:border-white/10 dark:bg-white/[0.02]">
+          <div className="border-t border-line pt-4">
             <Field label={t('common.quality')} hint={t('toolUi.qualityHint')}>
               <Segmented
                 value={preset}
                 onChange={setPreset}
                 label={t('common.quality')}
                 options={[
-                  { value: 'strong', label: 'Strong' },
-                  { value: 'balanced', label: 'Balanced' },
-                  { value: 'light', label: 'Light' },
+                  { value: 'strong', label: t('toolUi.strong') },
+                  { value: 'balanced', label: t('toolUi.balanced') },
+                  { value: 'light', label: t('toolUi.light') },
                 ]}
               />
             </Field>
             <div className="mt-4 grid grid-cols-3 gap-2">
               {[
-                { label: 'Quality', value: `${Math.round(presets[preset].quality * 100)}%` },
-                { label: 'Resolution', value: `${presets[preset].scale.toFixed(1)}×` },
-                { label: 'Pages', value: pageCount ? String(pageCount) : '—' },
+                { label: t('common.quality'), value: `${Math.round(presets[preset].quality * 100)}%` },
+                { label: t('toolUi.resolution'), value: `${presets[preset].scale.toFixed(1)}×` },
+                { label: t('common.pages'), value: pageCount ? String(pageCount) : 'n/a' },
               ].map((item) => (
-                <div key={item.label} className="rounded-xl border border-line bg-white/60 px-3 py-2.5 dark:border-white/10 dark:bg-white/[0.03]">
-                  <p className="text-[9px] font-bold tracking-wide text-muted uppercase dark:text-white/30">{item.label}</p>
-                  <p className="mt-0.5 text-sm font-bold text-ink dark:text-white">{item.value}</p>
+                <div key={item.label} className="border-t border-line pt-4">
+                  <p className="text-sm font-semibold text-muted ">{item.label}</p>
+                  <p className="mt-0.5 text-sm font-semibold text-ink dark:text-white">{item.value}</p>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-[11px] leading-relaxed text-muted dark:text-white/35">{t('toolUi.compressionNote')}</p>
+            <p className="mt-3 text-sm leading-relaxed text-muted ">{t('toolUi.compressionNote')}</p>
           </div>
 
           {process.error && <Alert variant="error" className="mt-4">{process.error}</Alert>}
@@ -110,20 +110,19 @@ export default function CompressPdf() {
             <>
               {result.blob.size >= file.size && (
                 <Alert variant="warning" className="mt-4">
-                  This PDF is already efficient. The image-based version is {formatBytes(result.blob.size)} — larger than the original {formatBytes(file.size)}. Try the Light preset or keep the original.
+                  This PDF is already efficient. The image-based version is {formatBytes(result.blob.size)}, larger than the original {formatBytes(file.size)}. Try the Light preset or keep the original.
                 </Alert>
               )}
               <ResultCard result={result} originalSize={file.size} onReset={reset} className="mt-4" />
             </>
           ) : (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="flex items-center gap-2 text-[11px] text-muted dark:text-white/40">
-                <Gauge className="size-3.5" aria-hidden="true" /> Original: {formatBytes(file.size)}
+            <div className="border-t border-line pt-4 mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="flex items-center gap-2 text-sm text-muted ">
+                <Gauge className="size-3.5" aria-hidden="true" /> {t('common.originalSize')}: {formatBytes(file.size)}
               </p>
               <Button
                 variant="accent"
                 size="lg"
-                icon={<Sparkles className="size-4" />}
                 onClick={() => void run()}
                 loading={process.status === 'working'}
               >

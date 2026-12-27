@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FileImage, Sparkles } from 'lucide-react'
+import { FileImage } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, PreviewFrame } from '../../components/ui/Workbench'
 import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
@@ -74,16 +74,16 @@ export default function JpgToPng() {
         </WorkbenchSection>
 
         <div className="space-y-3">
-          <div className="rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-            <p className="text-[13px] font-bold text-ink dark:text-white">JPG → PNG</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted dark:text-white/40">
+          <div className="border-t border-line pt-4">
+            <p className="text-sm font-semibold text-ink dark:text-white">JPG → PNG</p>
+            <p className="mt-1 text-sm leading-relaxed text-muted ">
               PNG is lossless, so no further quality is lost when converting. The file will usually be larger than the original JPEG.
             </p>
-            <div className="mt-3 flex items-center justify-center rounded-xl bg-white/60 py-3 font-display text-sm font-bold text-ink dark:bg-white/[0.03] dark:text-white">
+            <div className="mt-3 flex items-center justify-center rounded-xl bg-white/60 py-3 font-display text-sm font-semibold text-ink dark:bg-white/[0.03] dark:text-white">
               JPG <span className="mx-2 text-brand-500">→</span> PNG
             </div>
           </div>
-          <div className="rounded-2xl border border-line bg-white/60 p-4 text-[11px] leading-relaxed text-muted dark:border-white/10 dark:bg-white/[0.03] dark:text-white/40">
+          <div className="border-t border-line pt-4 text-sm leading-relaxed text-muted ">
             JPEG compression that already exists in the photo is preserved; conversion cannot restore lost detail.
           </div>
           {process.error && <Alert variant="error">{process.error}</Alert>}
@@ -96,9 +96,9 @@ export default function JpgToPng() {
           {result ? (
             <ResultCard result={result} originalSize={file.size} onReset={reset} preview />
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="text-[11px] text-muted dark:text-white/40">Lossless PNG output · transparency preserved.</p>
-              <Button variant="accent" size="lg" icon={<Sparkles className="size-4" />} onClick={() => void run()} loading={process.status === 'working'}>
+            <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted ">Lossless PNG output · transparency preserved.</p>
+              <Button variant="accent" size="lg" onClick={() => void run()} loading={process.status === 'working'}>
                 {t('common.process')}
               </Button>
             </div>

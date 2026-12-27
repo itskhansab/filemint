@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RotateCcw, RotateCw, Sparkles } from 'lucide-react'
+import { RotateCcw, RotateCw } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
 import { PdfSource } from '../../components/tools/PdfSource'
 import { Button } from '../../components/ui/Button'
@@ -73,8 +73,8 @@ export default function RotatePdf() {
       {file && pageCount && (
         <div className="mt-5">
           <div className="grid gap-4 sm:grid-cols-[200px_1fr]">
-            <div className="rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="mb-2 text-[11px] font-bold text-ink dark:text-white/70">{t('toolUi.angle')}</p>
+            <div className="border-t border-line pt-4">
+              <p className="mb-2 text-sm font-semibold text-ink dark:text-white/70">{t('toolUi.angle')}</p>
               <div className="grid grid-cols-3 gap-1.5">
                 {[90, 180, 270].map((value) => (
                   <button
@@ -82,10 +82,10 @@ export default function RotatePdf() {
                     type="button"
                     onClick={() => setAngle(value)}
                     aria-pressed={angle === value}
-                    className={`grid h-14 place-items-center rounded-xl border text-xs font-bold transition-all ${
+                    className={`grid h-14 place-items-center rounded-xl border text-sm font-semibold transition-all ${
                       angle === value
-                        ? 'border-brand-500 bg-brand-500 text-white'
-                        : 'border-line bg-white text-muted hover:border-brand-300 hover:text-ink dark:border-white/10 dark:bg-white/[0.04] dark:text-white/50'
+                        ? 'border-brand-500 bg-primary text-primary-foreground'
+                        : 'border-line bg-white text-muted hover:border-brand-300 hover:text-ink dark:border-white/10 dark:bg-white/[0.04] '
                     }`}
                   >
                     {value}°
@@ -99,7 +99,7 @@ export default function RotatePdf() {
                   aria-hidden="true"
                 />
               </div>
-              <p className="mt-2 text-center text-[10px] text-muted dark:text-white/30">{t('toolUi.rotateNote')}</p>
+              <p className="mt-2 text-center text-sm text-muted ">{t('toolUi.rotateNote')}</p>
             </div>
             <PageGrid pageCount={pageCount} selected={selected} onChange={setSelected} />
           </div>
@@ -112,15 +112,14 @@ export default function RotatePdf() {
           {result ? (
             <ResultCard result={result} onReset={reset} className="mt-4" />
           ) : (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="flex items-center gap-2 text-[11px] text-muted dark:text-white/40">
+            <div className="border-t border-line pt-4 mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="flex items-center gap-2 text-sm text-muted ">
                 <RotateCcw className="size-3.5" aria-hidden="true" />
                 {selected.size} {t('common.pages').toLowerCase()} · {angle}°
               </p>
               <Button
                 variant="accent"
                 size="lg"
-                icon={<Sparkles className="size-4" />}
                 onClick={() => void run()}
                 disabled={!selected.size}
                 loading={process.status === 'working'}

@@ -160,17 +160,17 @@ export default function FileInfo() {
       {file && (
         <div className="mt-5">
           {loading ? (
-            <div className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-canvas/60 py-10 text-xs font-semibold text-muted dark:border-white/10 dark:bg-white/[0.02] dark:text-white/40">
+            <div className="border-t border-line pt-4 flex items-center justify-center gap-2 py-10 text-sm font-semibold text-muted ">
               <RefreshCw className="size-4 animate-spin" aria-hidden="true" />
               {t('common.loading')}
             </div>
           ) : info ? (
             <div className="grid gap-4 lg:grid-cols-[1fr_240px]">
-              <div className="rounded-2xl border border-line bg-white/60 p-5 dark:border-white/10 dark:bg-white/[0.03]">
+              <div className="border-t border-line pt-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold tracking-[0.14em] text-muted uppercase dark:text-white/35">{t('toolUi.fileInfoTitle')}</p>
-                    <p className="mt-1 truncate font-display text-lg font-bold text-ink dark:text-white" title={file.name}>{file.name}</p>
+                    <p className="text-sm font-semibold text-muted ">{t('toolUi.fileInfoTitle')}</p>
+                    <p className="mt-1 truncate font-display text-lg font-semibold text-ink dark:text-white" title={file.name}>{file.name}</p>
                   </div>
                   <span className="badge shrink-0">{info.detected}</span>
                 </div>
@@ -196,22 +196,22 @@ export default function FileInfo() {
                   )}
                 </dl>
 
-                <div className="mt-5 rounded-xl border border-line bg-canvas/60 p-3.5 dark:border-white/10 dark:bg-white/[0.02]">
-                  <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] text-muted uppercase dark:text-white/35">
+                <div className="border-t border-line pt-4 mt-5">
+                  <p className="flex items-center gap-1.5 text-sm font-semibold text-muted ">
                     <Fingerprint className="size-3" aria-hidden="true" />
                     {t('toolUi.checksum')}
                   </p>
-                  <p className="mt-1.5 break-all font-mono text-[10px] leading-relaxed text-ink-soft dark:text-white/55">{info.checksum}</p>
+                  <p className="mt-1.5 break-all font-mono text-sm leading-relaxed text-ink-soft ">{info.checksum}</p>
                   <div className="mt-2.5">
                     <CopyButton text={info.checksum} label={t('common.copy')} />
                   </div>
                 </div>
 
                 <div className="mt-4">
-                  <p className="mb-2 text-[10px] font-bold tracking-[0.12em] text-muted uppercase dark:text-white/35">{t('toolUi.documentSummary')}</p>
+                  <p className="mb-2 text-sm font-semibold text-muted ">{t('toolUi.documentSummary')}</p>
                   <ul className="space-y-1.5">
                     {info.metadata.map((item) => (
-                      <li key={item} className="flex items-start gap-2 text-[11px] text-muted dark:text-white/45">
+                      <li key={item} className="flex items-start gap-2 text-sm text-muted ">
                         <span className="mt-1.5 size-1 shrink-0 rounded-full bg-brand-400" aria-hidden="true" />
                         {item}
                       </li>
@@ -222,17 +222,17 @@ export default function FileInfo() {
 
               <div className="space-y-3">
                 {preview ? (
-                  <div className="overflow-hidden rounded-2xl border border-line bg-[linear-gradient(45deg,rgba(16,18,28,0.04)_25%,transparent_25%,transparent_75%,rgba(16,18,28,0.04)_75%),linear-gradient(45deg,rgba(16,18,28,0.04)_25%,transparent_25%,transparent_75%,rgba(16,18,28,0.04)_75%)] bg-[length:16px_16px] bg-[position:0_0,8px_8px] p-3 dark:border-white/10">
+                  <div className="overflow-hidden rounded-leaf border border-line bg-soft p-3 dark:border-white/10">
                     <img src={preview} alt={t('common.preview')} className="mx-auto max-h-56 rounded-lg object-contain" />
                   </div>
                 ) : (
-                  <div className="grid min-h-40 place-items-center rounded-2xl border border-dashed border-line bg-white/40 p-4 text-center dark:border-white/10 dark:bg-white/[0.02]">
-                    <p className="text-[11px] leading-relaxed text-muted dark:text-white/35">{t('toolUi.fileInfoNote')}</p>
+                  <div className="grid min-h-40 place-items-center rounded-leaf border border-dashed border-line bg-white/40 p-4 text-center dark:border-white/10 dark:bg-white/[0.02]">
+                    <p className="text-sm leading-relaxed text-muted ">{t('toolUi.fileInfoNote')}</p>
                   </div>
                 )}
-                <div className="rounded-2xl border border-line bg-white/60 p-4 text-[11px] leading-relaxed text-muted dark:border-white/10 dark:bg-white/[0.03] dark:text-white/40">
-                  <p className="font-bold text-ink dark:text-white">{t('common.privacyNote')}</p>
-                  <p className="mt-1">The checksum is computed with the Web Crypto API inside this tab. Only the hash is shown — file contents never leave your device.</p>
+                <div className="border-t border-line pt-4 text-sm leading-relaxed text-muted ">
+                  <p className="font-semibold text-ink dark:text-white">{t('common.privacyNote')}</p>
+                  <p className="mt-1">The checksum is computed with the Web Crypto API inside this tab. Only the hash is shown, file contents never leave your device.</p>
                 </div>
               </div>
             </div>
@@ -246,11 +246,11 @@ export default function FileInfo() {
 function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.1em] text-muted uppercase dark:text-white/35">
+      <dt className="flex items-center gap-1.5 text-sm font-semibold text-muted ">
         <span className="text-brand-500 dark:text-brand-300">{icon}</span>
         {label}
       </dt>
-      <dd className="mt-0.5 truncate text-[12px] font-bold text-ink dark:text-white" title={value}>{value}</dd>
+      <dd className="mt-0.5 truncate text-sm font-semibold text-ink dark:text-white" title={value}>{value}</dd>
     </div>
   )
 }

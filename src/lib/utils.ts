@@ -95,7 +95,7 @@ export function parsePageSelection(input: string, pageCount: number): number[] {
     }
     if (!/^\d+$/.test(part)) throw new Error(`"${part}" isn't a valid page or range.`)
     const page = Number(part)
-    if (page < 1 || page > pageCount) throw new Error(`Page ${page} is outside 1–${pageCount}.`)
+    if (page < 1 || page > pageCount) throw new Error(`Page ${page} is outside 1 to ${pageCount}.`)
     pages.add(page)
   }
   if (!pages.size) throw new Error('Enter at least one page or range.')

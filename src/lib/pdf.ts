@@ -139,9 +139,9 @@ export async function pdfPagesToDocx(
   })
 
   const document = new Document({
-    creator: 'DocuFlow',
+    creator: 'FileMint',
     title: stripExtension(filename),
-    description: 'Text extracted locally from a PDF by DocuFlow',
+    description: 'Text extracted locally from a PDF by FileMint',
     sections: [
       {
         properties: {
@@ -159,8 +159,8 @@ export async function mergePdfs(
   onProgress?: (fraction: number) => void,
 ): Promise<Uint8Array> {
   const merged = await PDFDocument.create()
-  merged.setProducer('DocuFlow')
-  merged.setCreator('DocuFlow')
+  merged.setProducer('FileMint')
+  merged.setCreator('FileMint')
   for (let index = 0; index < files.length; index += 1) {
     const bytes = await files[index].arrayBuffer()
     const source = await PDFDocument.load(bytes, { updateMetadata: false })
@@ -179,8 +179,8 @@ export async function extractPdfPages(data: ArrayBuffer, pages: number[]): Promi
     pages.map((page) => page - 1),
   )
   copied.forEach((page) => output.addPage(page))
-  output.setProducer('DocuFlow')
-  output.setCreator('DocuFlow')
+  output.setProducer('FileMint')
+  output.setCreator('FileMint')
   return output.save()
 }
 
@@ -192,7 +192,7 @@ export async function deletePdfPages(data: ArrayBuffer, pagesToDelete: number[])
   const output = await PDFDocument.create()
   const copied = await output.copyPages(document, keep)
   copied.forEach((page) => output.addPage(page))
-  output.setProducer('DocuFlow')
+  output.setProducer('FileMint')
   return output.save()
 }
 
@@ -209,7 +209,7 @@ export async function rotatePdfPages(
       page.setRotation(degrees((current + angle + 360) % 360))
     }
   })
-  document.setProducer('DocuFlow')
+  document.setProducer('FileMint')
   return document.save()
 }
 
@@ -261,7 +261,7 @@ export async function unlockPdf(data: ArrayBuffer, password: string): Promise<Ui
   const output = await PDFDocument.create()
   const copied = await output.copyPages(document, document.getPageIndices())
   copied.forEach((page) => output.addPage(page))
-  output.setProducer('DocuFlow')
+  output.setProducer('FileMint')
   return output.save()
 }
 
@@ -308,8 +308,8 @@ export async function compressPdf(
 ): Promise<Blob> {
   const source = await loadPdfJs(data)
   const output = await PDFDocument.create()
-  output.setProducer('DocuFlow')
-  output.setCreator('DocuFlow')
+  output.setProducer('FileMint')
+  output.setCreator('FileMint')
   for (let pageNumber = 1; pageNumber <= source.numPages; pageNumber += 1) {
     const canvas = await renderPdfPageToCanvas(source, pageNumber, options.scale)
     const blob = await new Promise<Blob>((resolve, reject) => {
@@ -340,8 +340,8 @@ export async function imagesToPdf(
   onProgress?: (fraction: number) => void,
 ): Promise<Blob> {
   const output = await PDFDocument.create()
-  output.setProducer('DocuFlow')
-  output.setCreator('DocuFlow')
+  output.setProducer('FileMint')
+  output.setCreator('FileMint')
   for (let index = 0; index < files.length; index += 1) {
     const file = files[index]
     const { blob, width, height } = await normalizeImageForPdf(file)
@@ -438,7 +438,7 @@ export async function splitPdf(
       group.map((page) => page - 1),
     )
     copied.forEach((page) => output.addPage(page))
-    output.setProducer('DocuFlow')
+    output.setProducer('FileMint')
     const bytes = await output.save()
     const label =
       group.length === 1
@@ -485,18 +485,18 @@ export async function docxToPdf(
   ].join(';')
   host.innerHTML = `
     <style>
-      .docuflow-doc h1{font-size:24pt;line-height:1.2;margin:0 0 14pt;font-weight:700}
-      .docuflow-doc h2{font-size:18pt;line-height:1.25;margin:18pt 0 8pt;font-weight:700}
-      .docuflow-doc h3{font-size:14pt;line-height:1.3;margin:14pt 0 6pt;font-weight:700}
-      .docuflow-doc p{margin:0 0 9pt}
-      .docuflow-doc ul,.docuflow-doc ol{margin:0 0 10pt;padding-left:22pt}
-      .docuflow-doc li{margin:0 0 4pt}
-      .docuflow-doc table{border-collapse:collapse;width:100%;margin:10pt 0}
-      .docuflow-doc td,.docuflow-doc th{border:1px solid #d5d7de;padding:5pt 7pt;vertical-align:top}
-      .docuflow-doc img{max-width:100%;height:auto}
-      .docuflow-doc a{color:#4f46e5;text-decoration:underline}
+      .filemint-doc h1{font-size:24pt;line-height:1.2;margin:0 0 14pt;font-weight:700}
+      .filemint-doc h2{font-size:18pt;line-height:1.25;margin:18pt 0 8pt;font-weight:700}
+      .filemint-doc h3{font-size:14pt;line-height:1.3;margin:14pt 0 6pt;font-weight:700}
+      .filemint-doc p{margin:0 0 9pt}
+      .filemint-doc ul,.filemint-doc ol{margin:0 0 10pt;padding-left:22pt}
+      .filemint-doc li{margin:0 0 4pt}
+      .filemint-doc table{border-collapse:collapse;width:100%;margin:10pt 0}
+      .filemint-doc td,.filemint-doc th{border:1px solid #d5d7de;padding:5pt 7pt;vertical-align:top}
+      .filemint-doc img{max-width:100%;height:auto}
+      .filemint-doc a{color:#4f46e5;text-decoration:underline}
     </style>
-    <div class="docuflow-doc">${result.value || '<p></p>'}</div>
+    <div class="filemint-doc">${result.value || '<p></p>'}</div>
   `
   document.body.appendChild(host)
 

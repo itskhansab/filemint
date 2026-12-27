@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeftRight, Sparkles } from 'lucide-react'
+import { ArrowLeftRight } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, SettingsCard, PreviewFrame } from '../../components/ui/Workbench'
 import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
@@ -109,7 +109,7 @@ export default function ImageConverter() {
               {previewUrl ? (
                 <img src={previewUrl} alt={t('common.preview')} className="max-h-80 rounded-lg object-contain" />
               ) : (
-                <div className="flex flex-col items-center gap-2 text-xs font-semibold text-muted dark:text-white/35">
+                <div className="flex flex-col items-center gap-2 text-sm font-semibold text-muted ">
                   <span className="size-5 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
                   {previewing ? t('common.processing') : t('common.preview')}
                 </div>
@@ -165,14 +165,14 @@ export default function ImageConverter() {
                     <input
                       value={background}
                       onChange={(event) => setBackground(event.target.value)}
-                      className="input font-mono text-xs uppercase"
+                      className="input font-mono text-sm"
                       aria-label={t('toolUi.background')}
                     />
                   </div>
                 </Field>
               )}
               {format === 'png' && (
-                <p className="rounded-xl border border-amber-200/70 bg-amber-50/60 p-3 text-[10px] leading-relaxed text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/[0.06] dark:text-amber-200">
+                <p className="rounded-xl border border-amber-200/70 bg-amber-50/60 p-3 text-sm leading-relaxed text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/[0.06] dark:text-amber-200">
                   PNG is lossless and keeps transparency, but files are usually larger than JPG or WebP.
                 </p>
               )}
@@ -188,14 +188,13 @@ export default function ImageConverter() {
           {result ? (
             <ResultCard result={result} originalSize={file.size} onReset={reset} preview />
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="text-[11px] text-muted dark:text-white/40">
+            <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted ">
                 {t('toolUi.outputFormat')}: {format.toUpperCase()} · {t('toolUi.imageNote')}
               </p>
               <Button
                 variant="accent"
                 size="lg"
-                icon={<Sparkles className="size-4" />}
                 onClick={() => void run()}
                 loading={process.status === 'working'}
               >

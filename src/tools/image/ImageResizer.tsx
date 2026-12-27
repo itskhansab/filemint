@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link2, Link2Off, Maximize2, Sparkles } from 'lucide-react'
+import { Link2, Link2Off, Maximize2 } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, SettingsCard, PreviewFrame } from '../../components/ui/Workbench'
 import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
@@ -121,10 +121,10 @@ export default function ImageResizer() {
               <PreviewFrame className="mt-4 min-h-56">
                 <div className="flex flex-col items-center gap-2 text-center">
                   <Maximize2 className="size-8 text-brand-400" aria-hidden="true" />
-                  <p className="font-display text-2xl font-bold tracking-tight text-ink dark:text-white">
+                  <p className="font-display text-2xl font-semibold tracking-tight text-ink dark:text-white">
                     {width} × {height} px
                   </p>
-                  <p className="text-[11px] text-muted dark:text-white/40">
+                  <p className="text-sm text-muted ">
                     {natural ? `${natural.width} × ${natural.height} px ${t('toolUi.original').toLowerCase()}` : t('common.loading')}
                   </p>
                 </div>
@@ -151,7 +151,7 @@ export default function ImageResizer() {
                     max={12000}
                     value={width}
                     onChange={(event) => changeWidth(Number(event.target.value))}
-                    className="input font-mono text-xs"
+                    className="input font-mono text-sm"
                     disabled={!file}
                     aria-label={t('toolUi.targetWidth')}
                   />
@@ -163,7 +163,7 @@ export default function ImageResizer() {
                   className={`mb-0.5 grid size-11 shrink-0 place-items-center rounded-xl border transition-colors ${
                     lockAspect
                       ? 'border-brand-300 bg-brand-50 text-brand-600 dark:border-brand-400/40 dark:bg-brand-500/10 dark:text-brand-300'
-                      : 'border-line bg-white text-muted dark:border-white/10 dark:bg-white/[0.05] dark:text-white/40'
+                      : 'border-line bg-white text-muted dark:border-white/10 dark:bg-white/[0.05] '
                   }`}
                   title={t('toolUi.keepAspect')}
                   aria-label={t('toolUi.keepAspect')}
@@ -177,7 +177,7 @@ export default function ImageResizer() {
                     max={12000}
                     value={height}
                     onChange={(event) => changeHeight(Number(event.target.value))}
-                    className="input font-mono text-xs"
+                    className="input font-mono text-sm"
                     disabled={!file}
                     aria-label={t('toolUi.targetHeight')}
                   />
@@ -198,7 +198,7 @@ export default function ImageResizer() {
                 />
               </Field>
 
-              <label className="flex cursor-pointer items-center gap-2 text-[12px] font-bold text-ink-soft dark:text-white/60">
+              <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-ink-soft dark:text-white/60">
                 <input
                   type="checkbox"
                   checked={lockAspect}
@@ -208,7 +208,7 @@ export default function ImageResizer() {
                 {t('toolUi.keepAspect')}
               </label>
 
-              <p className="rounded-xl border border-line bg-white/50 p-3 text-[10px] leading-relaxed text-muted dark:border-white/10 dark:bg-white/[0.03] dark:text-white/40">
+              <p className="border-t border-line pt-4 text-sm leading-relaxed text-muted ">
                 Output stays {outputFormat.toUpperCase()}. Very large dimensions need more memory on mobile devices.
               </p>
             </div>
@@ -223,14 +223,13 @@ export default function ImageResizer() {
           {result ? (
             <ResultCard result={result} originalSize={file.size} onReset={reset} preview />
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/60 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <p className="text-[11px] text-muted dark:text-white/40">
+            <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted ">
                 {width} × {height} px · {outputFormat.toUpperCase()}
               </p>
               <Button
                 variant="accent"
                 size="lg"
-                icon={<Sparkles className="size-4" />}
                 onClick={() => void run()}
                 loading={process.status === 'working'}
                 disabled={!natural}
