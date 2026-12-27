@@ -54,7 +54,7 @@ export function ResultCard({
           <p className="text-sm font-medium">
             {t('toolUi.downloadReady')}
           </p>
-          <p className="mt-0.5 truncate font-display text-2xl font-medium tracking-[-0.03em]" title={result.filename}>
+          <p className="mt-0.5 truncate font-display text-2xl font-medium tracking-[-0.03em]" data-tip={result.filename}>
             {result.filename}
           </p>
           <p className="mt-0.5 text-sm font-medium">

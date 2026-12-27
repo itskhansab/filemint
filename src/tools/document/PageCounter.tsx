@@ -86,7 +86,7 @@ export default function PageCounter() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="border-t border-line pt-4">
                 <p className="text-sm font-semibold text-muted ">{t('toolUi.documentSummary')}</p>
-                <p className="mt-2 truncate text-sm font-semibold text-ink dark:text-white" title={file.name}>{file.name}</p>
+                <p className="mt-2 truncate text-sm font-semibold text-ink dark:text-white" data-tip={file.name}>{file.name}</p>
                 <dl className="mt-3 space-y-2 text-sm">
                   <div className="flex justify-between gap-2">
                     <dt className="text-muted ">{t('common.size')}</dt>

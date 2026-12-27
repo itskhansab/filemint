@@ -6,6 +6,7 @@ import { getCategory, tools, toolsBySlug } from '../data/tools'
 import { toolRegistry } from '../tools/registry'
 import { addRecentTool } from '../lib/recent'
 import { Sheet } from '../components/brand/Sheet'
+import { ToolGuide } from '../components/tools/ToolGuide'
 import NotFound from './NotFound'
 
 export default function ToolPage() {
@@ -18,15 +19,6 @@ export default function ToolPage() {
     if (!tool) return
     addRecentTool(tool.slug)
   }, [tool])
-
-  useEffect(() => {
-    if (!tool) return
-    const previous = document.title
-    document.title = `${t(tool.nameKey)} | FileMint`
-    return () => {
-      document.title = previous
-    }
-  }, [tool, t])
 
   if (!tool || !ToolComponent) return <NotFound />
 
@@ -42,6 +34,7 @@ export default function ToolPage() {
   ]
 
   return (
+    <>
     <div className="container-page pt-28 sm:pt-36">
       <div className="grid items-start gap-x-[6%] gap-y-9 lg:grid-cols-[minmax(0,17.5rem)_minmax(0,1fr)]">
         <header className="lg:sticky lg:top-28">
@@ -76,7 +69,12 @@ export default function ToolPage() {
         </div>
       </div>
 
-      <section className="mt-24 sm:mt-32">
+    </div>
+
+    <ToolGuide slug={tool.slug} name={t(tool.nameKey)} formats={tool.formats} />
+
+    <div className="container-page">
+      <section className="mt-20 sm:mt-28">
         <h2 className="text-2xl font-medium tracking-[-0.035em]">{t('toolPage.related')}</h2>
         <ul className="mt-6 grid grid-cols-3 gap-x-4 gap-y-7 sm:grid-cols-6 sm:gap-x-7">
           {related.map((item) => (
@@ -90,6 +88,7 @@ export default function ToolPage() {
         </ul>
       </section>
     </div>
+    </>
   )
 }
 

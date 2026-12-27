@@ -162,6 +162,42 @@ await test('Light is the default on a dark system', async () => {
   return 'light'
 })
 
+await test('Every page is real HTML with its own search copy', async () => {
+  const xml = await (await fetch(`${BASE}/sitemap.xml`)).text()
+  const paths = [...xml.matchAll(/<loc>https:\/\/[^/]+([^<]*)<\/loc>/g)].map((match) => match[1])
+  if (paths.length < 37) throw new Error(`only ${paths.length} pages in the sitemap`)
+  const titles = new Set()
+  for (const path of paths) {
+    // Local preview needs the slash to find a page folder; the live host redirects it away.
+    const html = await (await fetch(BASE + path.replace(/\/?$/, '/'))).text()
+    const canonical = html.match(/rel="canonical" href="https:\/\/[^/]+([^"]*)"/)?.[1]
+    if (canonical !== path) throw new Error(`${path} has canonical ${canonical}`)
+    if (!/<h1>[^<]+/.test(html)) throw new Error(`${path} has no heading`)
+    titles.add(html.match(/<title>(.*?)<\/title>/)?.[1])
+  }
+  if (titles.size !== paths.length) throw new Error('two pages share a title')
+  return `${paths.length} pages`
+})
+
+await test('Custom select, slider and color picker', async () => {
+  await openTool('barcode-generator')
+  if (await page.locator('select, input[type=range], input[type=color], input[type=checkbox]:not([aria-hidden])').count()) throw new Error('a browser control is left')
+  await page.getByRole('combobox', { name: 'Barcode format' }).click()
+  await page.getByRole('option', { name: 'EAN-13' }).click()
+  if ((await page.locator('#barcode-value').inputValue()) !== '5901234123457') throw new Error('sample did not follow the format')
+  await page.getByRole('slider', { name: /Bar height/ }).press('ArrowRight')
+  await page.getByText('Bar height · 91px').waitFor()
+  await page.getByRole('button', { name: /^Foreground/ }).click()
+  await page.getByRole('button', { name: '#2b59c3' }).click()
+  await page.keyboard.press('Escape')
+  const hex = page.getByRole('textbox', { name: /^Foreground/ })
+  if ((await hex.inputValue()) !== '#2b59c3') throw new Error('swatch was not applied')
+  await hex.fill('#12')
+  await hex.blur()
+  if ((await hex.inputValue()) !== '#2b59c3') throw new Error('a half typed color was kept')
+  return 'mouse and keyboard'
+})
+
 await test('Dark theme toggle', async () => {
   await page.goto(BASE, { waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: 'Theme' }).click()
@@ -190,6 +226,8 @@ await test('PWA manifest and service worker', async () => {
 
 await test('Offline PWA navigation', async () => {
   await page.goto(BASE, { waitUntil: 'networkidle' })
+  // The worker takes over only after everything is cached.
+  await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated')
   await page.reload({ waitUntil: 'networkidle' })
   await context.setOffline(true)
   try {
@@ -284,7 +322,7 @@ await test('Unlock PDF with password', async () => {
   await openTool('unlock-pdf')
   await setFiles(protectedPdf)
   await page.locator('#unlock-password').fill('FileMint2026')
-  await page.locator('input[type=checkbox]').first().check()
+  await page.getByRole('checkbox').first().check()
   await processAndWait()
   const file = await saveDownload()
   const unlocked = await PDFDocument.load(fs.readFileSync(file))

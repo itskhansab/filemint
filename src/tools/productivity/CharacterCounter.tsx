@@ -51,7 +51,7 @@ export default function CharacterCounter() {
               value={text}
               onChange={(event) => setText(event.target.value)}
               placeholder={t('toolUi.textPlaceholder')}
-              className="textarea min-h-[340px] resize-y pe-16 text-[15px] leading-7"
+              className="textarea min-h-[340px] resize-none pe-16 text-[15px] leading-7"
               aria-label={t('common.enterText')}
             />
             <span className="pointer-events-none absolute end-3 bottom-3 rounded-md bg-ink/[0.05] px-2 py-1 font-mono text-sm font-semibold text-muted dark:bg-white/[0.07] ">

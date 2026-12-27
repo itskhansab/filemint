@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FileImage } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, SettingsCard, PreviewFrame } from '../../components/ui/Workbench'
+import { ColorField, Slider } from '../../components/ui/Controls'
 import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
@@ -105,36 +106,12 @@ export default function PngToJpg() {
           <SettingsCard>
             <div className="space-y-4">
               <Field label={`${t('common.quality')} · ${Math.round(quality * 100)}%`} hint={t('toolUi.qualityHint')}>
-                <input
-                  type="range"
-                  min={0.4}
-                  max={1}
-                  step={0.05}
-                  value={quality}
-                  onChange={(event) => {
-                    setQuality(Number(event.target.value))
+                <Slider min={0.4} max={1} step={0.05} value={quality} onChange={(next) => {
+                    setQuality(next)
                     setResult(null)
-                  }}
-                  className="w-full"
-                />
+                  }} />
               </Field>
-              <Field label={t('toolUi.background')} hint="JPG has no transparency, so transparent areas are filled with this color.">
-                <div className="flex gap-2">
-                  <input
-                    type="color"
-                    value={background}
-                    onChange={(event) => setBackground(event.target.value)}
-                    className="h-11 w-12 cursor-pointer rounded-lg border border-line bg-white p-1 dark:border-white/10 dark:bg-white/[0.06]"
-                    aria-label={t('toolUi.background')}
-                  />
-                  <input
-                    value={background}
-                    onChange={(event) => setBackground(event.target.value)}
-                    className="input font-mono text-sm"
-                    aria-label={t('toolUi.background')}
-                  />
-                </div>
-              </Field>
+              <ColorField label={t('toolUi.background')} value={background} onChange={setBackground} hint="JPG has no transparency, so transparent areas are filled with this color." />
             </div>
           </SettingsCard>
           <div className="border-t border-line pt-4 mt-3 text-sm leading-relaxed text-muted ">

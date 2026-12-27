@@ -4,6 +4,7 @@ import Cropper from 'react-easy-crop'
 import 'react-easy-crop/react-easy-crop.css'
 import { Crop } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, SettingsCard } from '../../components/ui/Workbench'
+import { Slider } from '../../components/ui/Controls'
 import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
@@ -173,16 +174,7 @@ export default function ImageCropper() {
                 </div>
               </Field>
               <Field label={`${t('toolUi.zoom')} · ${zoom.toFixed(1)}×`}>
-                <input
-                  type="range"
-                  min={1}
-                  max={4}
-                  step={0.05}
-                  value={zoom}
-                  onChange={(event) => setZoom(Number(event.target.value))}
-                  className="w-full"
-                  disabled={!url}
-                />
+                <Slider min={1} max={4} step={0.05} value={zoom} onChange={setZoom} disabled={!url} />
               </Field>
               <Field label={t('toolUi.outputFormat')}>
                 <Segmented
@@ -200,16 +192,7 @@ export default function ImageCropper() {
                 />
               </Field>
               <Field label={`${t('common.quality')} · ${Math.round(quality * 100)}%`}>
-                <input
-                  type="range"
-                  min={0.4}
-                  max={1}
-                  step={0.05}
-                  value={quality}
-                  onChange={(event) => setQuality(Number(event.target.value))}
-                  className="w-full"
-                  disabled={format === 'png'}
-                />
+                <Slider min={0.4} max={1} step={0.05} value={quality} onChange={setQuality} disabled={format === 'png'} />
               </Field>
             </div>
           </SettingsCard>

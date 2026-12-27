@@ -88,12 +88,12 @@ export function Header() {
               ))}
             </nav>
 
-            <Button variant="ghost" size="icon" onClick={openSearch} aria-label={t('nav.search')} title={t('nav.search')}>
+            <Button variant="ghost" size="icon" onClick={openSearch} aria-label={t('nav.search')} data-tip={t('nav.search')}>
               <Search />
             </Button>
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label={t('nav.language')} title={t('nav.language')}>
+                <Button variant="ghost" size="icon" aria-label={t('nav.language')} data-tip={t('nav.language')}>
                   <Languages />
                 </Button>
               </DropdownMenuTrigger>
@@ -107,7 +107,7 @@ export function Header() {
             </DropdownMenu>
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label={t('nav.theme')} title={t('nav.theme')}>
+                <Button variant="ghost" size="icon" aria-label={t('nav.theme')} data-tip={t('nav.theme')}>
                   <ThemeIcon />
                 </Button>
               </DropdownMenuTrigger>

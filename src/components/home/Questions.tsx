@@ -38,7 +38,7 @@ export function Faq({ numbers }: { numbers: number[] }) {
       {numbers.map((n) => (
         <AccordionItem key={n} value={`q${n}`} className="faq-row border-0">
           <AccordionTrigger className="py-5 font-display text-xl font-medium tracking-[-0.03em]">{t(`faqPage.q${n}`)}</AccordionTrigger>
-          <AccordionContent className="max-w-[42em] pb-6 text-[17px] leading-7">{t(`faqPage.a${n}`)}</AccordionContent>
+          <AccordionContent forceMount className="max-w-[42em] pb-6 text-[17px] leading-7">{t(`faqPage.a${n}`)}</AccordionContent>
         </AccordionItem>
       ))}
     </Accordion>

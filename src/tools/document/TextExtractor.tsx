@@ -154,7 +154,7 @@ export default function TextExtractor() {
           <textarea
             value={text}
             onChange={(event) => setText(event.target.value)}
-            className="textarea min-h-[340px] resize-y font-mono text-[13px] leading-6"
+            className="textarea min-h-[340px] resize-none font-mono text-[13px] leading-6"
             aria-label={t('toolUi.extractedText')}
           />
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted ">

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import Papa from 'papaparse'
 import { ArrowDownAZ, ArrowUpAZ, Download, FileSpreadsheet, Search, Table2, X } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
+import { Checkbox } from '../../components/ui/Controls'
 import { FileDrop } from '../../components/ui/FileDrop'
 import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
@@ -120,7 +121,7 @@ export default function CsvViewer() {
           />
           <div className="border-t border-line pt-4 mt-4 flex flex-wrap items-center justify-between gap-3">
             <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-ink-soft dark:text-white/60">
-              <input type="checkbox" checked={hasHeader} onChange={(event) => setHasHeader(event.target.checked)} className="size-4 accent-brand-600" />
+              <Checkbox checked={hasHeader} onChange={setHasHeader} />
               {t('toolUi.firstRowHeader')}
             </label>
             <span className="text-sm text-muted ">Files are parsed locally. Delimiter is detected automatically.</span>
@@ -159,7 +160,7 @@ export default function CsvViewer() {
             </div>
             <div className="flex items-center gap-2">
               <label className="flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-muted ">
-                <input type="checkbox" checked={hasHeader} onChange={(event) => { setHasHeader(event.target.checked); void parseFile(file, event.target.checked) }} className="size-3.5 accent-brand-600" />
+                <Checkbox checked={hasHeader} onChange={(next) => { setHasHeader(next); void parseFile(file, next) }} />
                 {t('toolUi.firstRowHeader')}
               </label>
               <Button variant="secondary" size="sm" icon={<Download className="size-3.5" />} onClick={downloadJson}>
@@ -210,7 +211,7 @@ export default function CsvViewer() {
                   <tr key={rowIndex} className="border-b border-line/60 last:border-0 hover:bg-brand-50/40 dark:border-white/[0.05] dark:hover:bg-white/[0.03]">
                     <td className="px-2 py-2 text-center font-mono text-sm text-muted ">{(currentPage - 1) * pageSize + rowIndex + 1}</td>
                     {headers.map((_, columnIndex) => (
-                      <td key={columnIndex} className="max-w-[320px] truncate px-3 py-2 text-ink-soft dark:text-white/65" title={row[columnIndex]}>
+                      <td key={columnIndex} className="max-w-[320px] truncate px-3 py-2 text-ink-soft dark:text-white/65" data-tip={row[columnIndex]}>
                         {row[columnIndex]}
                       </td>
                     ))}

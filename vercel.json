@@ -1,1 +1,4 @@
-{ "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }] }
+{
+  "trailingSlash": false,
+  "redirects": [{ "source": "/tools", "destination": "/#tools", "permanent": false }]
+}

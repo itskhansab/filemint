@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link2, Link2Off, Maximize2 } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, SettingsCard, PreviewFrame } from '../../components/ui/Workbench'
+import { Checkbox } from '../../components/ui/Controls'
 import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
@@ -165,7 +166,7 @@ export default function ImageResizer() {
                       ? 'border-brand-300 bg-brand-50 text-brand-600 dark:border-brand-400/40 dark:bg-brand-500/10 dark:text-brand-300'
                       : 'border-line bg-white text-muted dark:border-white/10 dark:bg-white/[0.05] '
                   }`}
-                  title={t('toolUi.keepAspect')}
+                  data-tip={t('toolUi.keepAspect')}
                   aria-label={t('toolUi.keepAspect')}
                 >
                   {lockAspect ? <Link2 className="size-4" /> : <Link2Off className="size-4" />}
@@ -199,12 +200,7 @@ export default function ImageResizer() {
               </Field>
 
               <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-ink-soft dark:text-white/60">
-                <input
-                  type="checkbox"
-                  checked={lockAspect}
-                  onChange={(event) => setLockAspect(event.target.checked)}
-                  className="size-4 accent-brand-600"
-                />
+                <Checkbox checked={lockAspect} onChange={setLockAspect} />
                 {t('toolUi.keepAspect')}
               </label>
 

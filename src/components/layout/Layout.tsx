@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Header } from './Header'
 import { Footer } from './Footer'
+import { Tips } from '../ui/Tips'
 
 export function ScrollToHash() {
   const { pathname, hash } = useLocation()
@@ -46,6 +47,7 @@ export function Layout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Footer />
+      <Tips />
     </div>
   )
 }

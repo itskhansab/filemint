@@ -19,6 +19,7 @@
     <meta name="color-scheme" content="light dark" />
     <title>FileMint: free PDF, image and document tools</title>
     <script>
+      document.documentElement.classList.add('js')
       try {
         const theme = localStorage.getItem('docuflow-theme')
         const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
@@ -35,6 +36,8 @@
     </script>
     <meta name="google-site-verification" content="Fq4e66vxUBv8M3VtvLEUn6jTS4K_gnTAMb9DbjCg7W8" />
     <style>
+      .js .static { display: none }
+      .static { max-width: 44rem; margin: 3rem auto; padding: 0 1.25rem; font: 1.05rem/1.6 system-ui, sans-serif }
       #loader { display: none }
       .is-loading #loader { display: block; position: fixed; inset: 0; z-index: 90; color: #12372a }
       .is-loading body { overflow: hidden }

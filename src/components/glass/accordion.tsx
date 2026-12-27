@@ -56,7 +56,7 @@ function AccordionContent({ className, children, ...props }: React.ComponentProp
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      className="overflow-hidden text-sm text-muted-foreground data-[state=closed]:animate-[glass-collapsible-up_var(--glass-duration)_ease-out] data-[state=open]:animate-[glass-collapsible-down_calc(var(--glass-duration)*1.5)_ease-out] motion-reduce:animate-none! [--radix-collapsible-content-height:var(--radix-accordion-content-height)]"
+      className="overflow-hidden text-sm data-[state=closed]:hidden text-muted-foreground data-[state=closed]:animate-[glass-collapsible-up_var(--glass-duration)_ease-out] data-[state=open]:animate-[glass-collapsible-down_calc(var(--glass-duration)*1.5)_ease-out] motion-reduce:animate-none! [--radix-collapsible-content-height:var(--radix-accordion-content-height)]"
       {...props}
     >
       <div className={cn("pt-0 pb-[calc(0.875rem*var(--glass-density))] group-data-[variant=grouped]/accordion:pe-pad-sm", className)}>{children}</div>

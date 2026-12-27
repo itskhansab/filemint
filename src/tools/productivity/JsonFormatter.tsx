@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Braces, CheckCircle2, Copy, Download, Minimize2, TriangleAlert } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
+import { Checkbox } from '../../components/ui/Controls'
 import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
 import { Field, Segmented } from '../../components/ui/Field'
@@ -119,7 +120,7 @@ export default function JsonFormatter() {
             value={input}
             onChange={(event) => setInput(event.target.value)}
             placeholder='{ "hello": "world" }'
-            className="textarea min-h-[330px] resize-y font-mono text-[13px] leading-6"
+            className="textarea min-h-[330px] resize-none font-mono text-[13px] leading-6"
             aria-label="JSON input"
             spellCheck={false}
           />
@@ -175,7 +176,7 @@ export default function JsonFormatter() {
             />
           </Field>
           <label className="flex cursor-pointer items-center gap-2 pb-2.5 text-sm font-semibold text-ink-soft dark:text-white/60">
-            <input type="checkbox" checked={sort} onChange={(event) => setSort(event.target.checked)} className="size-4 accent-brand-600" />
+            <Checkbox checked={sort} onChange={setSort} />
             Sort keys A to Z
           </label>
         </div>

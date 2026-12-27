@@ -68,7 +68,7 @@ export function ImageSource({
         {url ? <img src={url} alt="" className="max-h-full max-w-full object-contain" /> : <ImageIcon className="size-5 text-muted" />}
       </div>
       <div className="min-w-0 flex-1 pt-1">
-        <p className="truncate text-sm font-semibold text-ink dark:text-white" title={file.name}>
+        <p className="truncate text-sm font-semibold text-ink dark:text-white" data-tip={file.name}>
           {file.name}
         </p>
         <p className="mt-0.5 text-sm text-muted ">

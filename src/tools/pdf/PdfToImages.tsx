@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Images } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
+import { Slider } from '../../components/ui/Controls'
 import { PdfSource } from '../../components/tools/PdfSource'
 import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
@@ -93,7 +94,7 @@ export default function PdfToImages() {
             </Field>
             {format === 'jpeg' ? (
               <Field label={`${t('common.quality')} · ${Math.round(quality * 100)}%`}>
-                <input type="range" min={0.5} max={1} step={0.05} value={quality} onChange={(event) => setQuality(Number(event.target.value))} className="w-full" />
+                <Slider min={0.5} max={1} step={0.05} value={quality} onChange={setQuality} />
               </Field>
             ) : (
               <div className="flex items-end pb-1 text-sm text-muted ">PNG is lossless · larger files</div>

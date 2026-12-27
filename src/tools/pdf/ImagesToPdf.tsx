@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ImagePlus, Plus } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
+import { Select, Slider } from '../../components/ui/Controls'
 import { FileDrop } from '../../components/ui/FileDrop'
 import { FileList, type FileListItem } from '../../components/ui/FileList'
 import { Button } from '../../components/ui/Button'
@@ -113,21 +114,29 @@ export default function ImagesToPdf() {
         <div className="mt-5">
           <div className="border-t border-line pt-4 grid gap-4 sm:grid-cols-3">
             <Field label={t('toolUi.pageSize')}>
-              <select className="select" value={pageSize} onChange={(event) => setPageSize(event.target.value as typeof pageSize)}>
-                <option value="a4">A4</option>
-                <option value="letter">Letter</option>
-                <option value="image">Image size</option>
-              </select>
+              <Select
+                value={pageSize}
+                onChange={setPageSize}
+                options={[
+                  { value: 'a4', label: 'A4' },
+                  { value: 'letter', label: 'Letter' },
+                  { value: 'image', label: 'Image size' },
+                ]}
+              />
             </Field>
             <Field label={t('toolUi.orientation')}>
-              <select className="select" value={orientation} onChange={(event) => setOrientation(event.target.value as typeof orientation)}>
-                <option value="auto">Auto</option>
-                <option value="portrait">{t('toolUi.portrait')}</option>
-                <option value="landscape">{t('toolUi.landscape')}</option>
-              </select>
+              <Select
+                value={orientation}
+                onChange={setOrientation}
+                options={[
+                  { value: 'auto', label: 'Auto' },
+                  { value: 'portrait', label: t('toolUi.portrait') },
+                  { value: 'landscape', label: t('toolUi.landscape') },
+                ]}
+              />
             </Field>
             <Field label={`${t('toolUi.margin')} · ${margin}pt`}>
-              <input type="range" min={0} max={72} step={4} value={margin} onChange={(event) => setMargin(Number(event.target.value))} className="w-full" disabled={pageSize === 'image'} />
+              <Slider min={0} max={72} step={4} value={margin} onChange={setMargin} disabled={pageSize === 'image'} />
             </Field>
           </div>
           <p className="mt-2 text-sm text-muted ">{t('toolUi.pageSizeNote')}</p>

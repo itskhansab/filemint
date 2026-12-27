@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeftRight } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, SettingsCard, PreviewFrame } from '../../components/ui/Workbench'
+import { ColorField, Slider } from '../../components/ui/Controls'
 import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
@@ -138,38 +139,13 @@ export default function ImageConverter() {
                 />
               </Field>
               <Field label={`${t('common.quality')} · ${Math.round(quality * 100)}%`} hint={t('toolUi.qualityHint')}>
-                <input
-                  type="range"
-                  min={0.4}
-                  max={1}
-                  step={0.05}
-                  value={quality}
-                  onChange={(event) => {
-                    setQuality(Number(event.target.value))
+                <Slider min={0.4} max={1} step={0.05} value={quality} onChange={(next) => {
+                    setQuality(next)
                     setResult(null)
-                  }}
-                  className="w-full"
-                  disabled={format === 'png'}
-                />
+                  }} disabled={format === 'png'} />
               </Field>
               {format === 'jpeg' && (
-                <Field label={t('toolUi.background')} hint="Transparent pixels are flattened onto this color.">
-                  <div className="flex gap-2">
-                    <input
-                      type="color"
-                      value={background}
-                      onChange={(event) => setBackground(event.target.value)}
-                      className="h-11 w-12 cursor-pointer rounded-lg border border-line bg-white p-1 dark:border-white/10 dark:bg-white/[0.06]"
-                      aria-label={t('toolUi.background')}
-                    />
-                    <input
-                      value={background}
-                      onChange={(event) => setBackground(event.target.value)}
-                      className="input font-mono text-sm"
-                      aria-label={t('toolUi.background')}
-                    />
-                  </div>
-                </Field>
+                <ColorField label={t('toolUi.background')} value={background} onChange={setBackground} hint="Transparent pixels are flattened onto this color." />
               )}
               {format === 'png' && (
                 <p className="rounded-xl border border-amber-200/70 bg-amber-50/60 p-3 text-sm leading-relaxed text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/[0.06] dark:text-amber-200">

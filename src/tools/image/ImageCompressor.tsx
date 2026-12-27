@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ImageDown } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote, SettingsCard, PreviewFrame } from '../../components/ui/Workbench'
+import { Slider } from '../../components/ui/Controls'
 import { ImageSource, ImageRejected } from '../../components/tools/ImageSource'
 import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
@@ -151,19 +152,10 @@ export default function ImageCompressor() {
                 />
               </Field>
               <Field label={`${t('common.quality')} · ${Math.round(quality * 100)}%`} hint={t('toolUi.qualityHint')}>
-                <input
-                  type="range"
-                  min={0.15}
-                  max={0.95}
-                  step={0.05}
-                  value={quality}
-                  onChange={(event) => {
-                    setQuality(Number(event.target.value))
+                <Slider min={0.15} max={0.95} step={0.05} value={quality} onChange={(next) => {
+                    setQuality(next)
                     setResult(null)
-                  }}
-                  className="w-full"
-                  disabled={format === 'png'}
-                />
+                  }} disabled={format === 'png'} />
               </Field>
               {format === 'png' && (
                 <p className="rounded-xl border border-amber-200/70 bg-amber-50/60 p-3 text-sm leading-relaxed text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/[0.06] dark:text-amber-200">

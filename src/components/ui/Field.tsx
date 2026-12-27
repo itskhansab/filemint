@@ -1,8 +1,13 @@
 import { useTranslation } from 'react-i18next'
-import type { ReactNode } from 'react'
+import { createContext, useContext, useId, type ReactNode } from 'react'
 import { cn } from '../../lib/utils'
 import { SegmentedControl, SegmentedControlItem } from '../glass/segmented-control'
 import { Switch } from '../glass/switch'
+
+const FieldLabel = createContext<string | undefined>(undefined)
+
+/** Id of the label around a control, so custom controls are announced by name. */
+export const useFieldLabel = () => useContext(FieldLabel)
 
 export function Field({
   label,
@@ -17,12 +22,13 @@ export function Field({
   children: ReactNode
   className?: string
 }) {
+  const id = useId()
   return (
     <div className={cn('min-w-0', className)}>
-      <label className="label" htmlFor={htmlFor}>
+      <label id={id} className="label" htmlFor={htmlFor}>
         {label}
       </label>
-      {children}
+      <FieldLabel value={id}>{children}</FieldLabel>
       {hint && <p className="hint mt-1.5">{hint}</p>}
     </div>
   )

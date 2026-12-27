@@ -30,7 +30,7 @@ export function FileList({
         >
           <Mark className="h-9 shrink-0 text-brand-600 dark:text-brand-300" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold text-ink dark:text-white" title={item.file.name}>
+            <span className="block truncate text-sm font-semibold text-ink dark:text-white" data-tip={item.file.name}>
               {item.file.name}
             </span>
             <span className="mt-0.5 block text-xs font-medium text-muted dark:text-muted">

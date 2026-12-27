@@ -181,6 +181,9 @@
     "toc": "On this page"
   },
   "toolUi": {
+    "pickColor": "Pick a color",
+    "shade": "Shade",
+    "hue": "Hue",
     "dropPdf": "Drop your PDF here",
     "dropImage": "Drop your image here",
     "dropDocx": "Drop your DOCX here",

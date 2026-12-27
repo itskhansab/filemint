@@ -42,7 +42,7 @@ export function Toolkit() {
         <ul className="mt-8 grid grid-cols-4 gap-x-3 gap-y-5 sm:mt-12 sm:gap-y-7 sm:grid-cols-6 sm:gap-x-5 md:grid-cols-7 lg:grid-cols-9 xl:grid-cols-11 xl:gap-x-[1.35rem]">
           {shown.map((tool, index) => (
             <li key={tool.slug} className="deal" style={{ '--i': index % 11, viewTransitionName: `tool-${tool.slug}` } as CSSProperties}>
-              <Link to={`/tools/${tool.slug}`} className="group block" title={t(tool.descKey)}>
+              <Link to={`/tools/${tool.slug}`} className="group block" data-tip={t(tool.descKey)}>
                 <Sheet slug={tool.slug} className="transition-[translate] duration-300 ease-out group-hover:-translate-y-2" />
                 <span className="mt-2 block text-[12.5px] leading-[1.25] sm:mt-2.5 sm:text-sm font-medium text-balance hyphens-auto wrap-break-word">{t(tool.nameKey)}</span>
               </Link>

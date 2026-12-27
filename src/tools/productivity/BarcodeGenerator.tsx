@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import JsBarcode from 'jsbarcode'
 import { Barcode, Download, RefreshCw } from 'lucide-react'
 import { Workbench, WorkbenchSection, SettingsCard, LocalNote, PreviewFrame } from '../../components/ui/Workbench'
+import { Checkbox, ColorField, Select, Slider } from '../../components/ui/Controls'
 import { Field } from '../../components/ui/Field'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
@@ -117,21 +118,14 @@ export default function BarcodeGenerator() {
               />
             </Field>
             <Field label={t('toolUi.barcodeFormat')}>
-              <select
-                className="select"
+              <Select
                 value={format}
-                onChange={(event) => {
-                  const next = formats.find((item) => item.value === event.target.value)
-                  setFormat(event.target.value)
-                  if (next) setValue(next.sample)
+                onChange={(value) => {
+                  setFormat(value)
+                  setValue(formats.find((item) => item.value === value)?.sample ?? '')
                 }}
-              >
-                {formats.map((item) => (
-                  <option key={item.value} value={item.value}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
+                options={formats}
+              />
             </Field>
           </div>
 
@@ -174,31 +168,16 @@ export default function BarcodeGenerator() {
           <div className="space-y-4">
             <label className="flex cursor-pointer items-center justify-between gap-3">
               <span className="text-sm font-semibold text-ink dark:text-white/80">Show value</span>
-              <input
-                type="checkbox"
-                checked={showText}
-                onChange={(event) => setShowText(event.target.checked)}
-                className="size-4 accent-brand-600"
-              />
+              <Checkbox checked={showText} onChange={setShowText} />
             </label>
             <Field label={`Bar height · ${height}px`}>
-              <input type="range" min={40} max={160} value={height} onChange={(event) => setHeight(Number(event.target.value))} className="w-full" />
+              <Slider min={40} max={160} value={height} onChange={setHeight} />
             </Field>
             <Field label={`Bar width · ${barWidth}px`}>
-              <input type="range" min={1} max={4} step={0.5} value={barWidth} onChange={(event) => setBarWidth(Number(event.target.value))} className="w-full" />
+              <Slider min={1} max={4} step={0.5} value={barWidth} onChange={setBarWidth} />
             </Field>
-            <Field label={t('toolUi.foreground')}>
-              <div className="flex gap-2">
-                <input type="color" value={lineColor} onChange={(event) => setLineColor(event.target.value)} className="h-11 w-12 cursor-pointer rounded-lg border border-line bg-white p-1 dark:border-white/10" aria-label={t('toolUi.foreground')} />
-                <input value={lineColor} onChange={(event) => setLineColor(event.target.value)} className="input font-mono text-sm" aria-label="Barcode color" />
-              </div>
-            </Field>
-            <Field label={t('toolUi.background')}>
-              <div className="flex gap-2">
-                <input type="color" value={background} onChange={(event) => setBackground(event.target.value)} className="h-11 w-12 cursor-pointer rounded-lg border border-line bg-white p-1 dark:border-white/10" aria-label={t('toolUi.background')} />
-                <input value={background} onChange={(event) => setBackground(event.target.value)} className="input font-mono text-sm" aria-label="Background color" />
-              </div>
-            </Field>
+            <ColorField label={t('toolUi.foreground')} value={lineColor} onChange={setLineColor} />
+            <ColorField label={t('toolUi.background')} value={background} onChange={setBackground} />
           </div>
         </SettingsCard>
       </div>

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import QRCode from 'qrcode'
 import { Download, QrCode, RefreshCw } from 'lucide-react'
 import { Workbench, WorkbenchSection, SettingsCard, LocalNote, PreviewFrame } from '../../components/ui/Workbench'
+import { ColorField, Select } from '../../components/ui/Controls'
 import { Field, Segmented } from '../../components/ui/Field'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
@@ -93,7 +94,7 @@ export default function QrCodeGenerator() {
               value={content}
               onChange={(event) => setContent(event.target.value)}
               placeholder={t('toolUi.qrContentPlaceholder')}
-              className="textarea min-h-36 resize-y font-mono text-[13px]"
+              className="textarea min-h-36 resize-none font-mono text-[13px]"
               maxLength={2953}
             />
           </Field>
@@ -158,12 +159,16 @@ export default function QrCodeGenerator() {
                 />
               </Field>
               <Field label={t('toolUi.errorCorrection')} hint="Higher correction survives more damage, but fits less data.">
-                <select className="select" value={errorLevel} onChange={(event) => setErrorLevel(event.target.value as typeof errorLevel)}>
-                  <option value="L">Low (7%)</option>
-                  <option value="M">Medium (15%)</option>
-                  <option value="Q">Quartile (25%)</option>
-                  <option value="H">High (30%)</option>
-                </select>
+                <Select
+                value={errorLevel}
+                onChange={setErrorLevel}
+                options={[
+                  { value: 'L', label: 'Low (7%)' },
+                  { value: 'M', label: 'Medium (15%)' },
+                  { value: 'Q', label: 'Quartile (25%)' },
+                  { value: 'H', label: 'High (30%)' },
+                ]}
+              />
               </Field>
               <ColorField label={t('toolUi.foreground')} value={foreground} onChange={setForeground} />
               <ColorField label={t('toolUi.background')} value={background} onChange={setBackground} />
@@ -178,27 +183,5 @@ export default function QrCodeGenerator() {
         </div>
       </div>
     </Workbench>
-  )
-}
-
-function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
-  return (
-    <Field label={label}>
-      <div className="flex gap-2">
-        <input
-          type="color"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className="h-11 w-12 cursor-pointer rounded-lg border border-line bg-white p-1 dark:border-white/10 dark:bg-white/[0.06]"
-          aria-label={label}
-        />
-        <input
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className="input font-mono text-sm"
-          aria-label={`${label} hex value`}
-        />
-      </div>
-    </Field>
   )
 }

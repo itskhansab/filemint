@@ -58,7 +58,7 @@ export default function TextComparison() {
               setCompared(false)
             }}
             placeholder={t('toolUi.textPlaceholder')}
-            className="textarea min-h-64 resize-y text-[13px] leading-6"
+            className="textarea min-h-64 resize-none text-[13px] leading-6"
             aria-label={t('toolUi.firstText')}
             spellCheck={false}
           />
@@ -71,7 +71,7 @@ export default function TextComparison() {
               setCompared(false)
             }}
             placeholder={t('toolUi.textPlaceholder')}
-            className="textarea min-h-64 resize-y text-[13px] leading-6"
+            className="textarea min-h-64 resize-none text-[13px] leading-6"
             aria-label={t('toolUi.secondText')}
             spellCheck={false}
           />

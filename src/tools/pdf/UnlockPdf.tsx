@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff, ShieldAlert, UnlockKeyhole } from 'lucide-react'
 import { Workbench, WorkbenchSection, LocalNote } from '../../components/ui/Workbench'
+import { Checkbox } from '../../components/ui/Controls'
 import { PdfSource } from '../../components/tools/PdfSource'
 import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
@@ -93,12 +94,7 @@ export default function UnlockPdf() {
           </div>
 
           <label className="flex cursor-pointer items-start gap-3 rounded-leaf border border-amber-200/70 bg-amber-50/60 p-4 dark:border-amber-500/20 dark:bg-amber-500/[0.06]">
-            <input
-              type="checkbox"
-              checked={authorized}
-              onChange={(event) => setAuthorized(event.target.checked)}
-              className="mt-0.5 size-4 accent-brand-600"
-            />
+            <Checkbox checked={authorized} onChange={setAuthorized} className="mt-0.5" />
             <span>
               <span className="flex items-center gap-1.5 text-sm font-semibold text-amber-900 dark:text-amber-200">
                 <ShieldAlert className="size-3.5" aria-hidden="true" />

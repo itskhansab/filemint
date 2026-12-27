@@ -65,7 +65,7 @@ export default function WordCounter() {
             value={text}
             onChange={(event) => setText(event.target.value)}
             placeholder={t('toolUi.textPlaceholder')}
-            className="textarea min-h-[340px] resize-y text-[15px] leading-7"
+            className="textarea min-h-[340px] resize-none text-[15px] leading-7"
             aria-label={t('common.enterText')}
             spellCheck
           />
@@ -140,7 +140,7 @@ function StatRow({ label, value, truncate }: { label: string; value: string; tru
   return (
     <div className="flex items-center justify-between gap-3">
       <dt className="text-sm font-medium text-muted ">{label}</dt>
-      <dd className={`text-sm font-semibold text-ink dark:text-white ${truncate ? 'max-w-[120px] truncate' : ''}`} title={value}>
+      <dd className={`text-sm font-semibold text-ink dark:text-white ${truncate ? 'max-w-[120px] truncate' : ''}`} data-tip={value}>
         {value}
       </dd>
     </div>

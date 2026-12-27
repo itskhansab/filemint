@@ -170,7 +170,7 @@ export default function FileInfo() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-muted ">{t('toolUi.fileInfoTitle')}</p>
-                    <p className="mt-1 truncate font-display text-lg font-semibold text-ink dark:text-white" title={file.name}>{file.name}</p>
+                    <p className="mt-1 truncate font-display text-lg font-semibold text-ink dark:text-white" data-tip={file.name}>{file.name}</p>
                   </div>
                   <span className="badge shrink-0">{info.detected}</span>
                 </div>
@@ -250,7 +250,7 @@ function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string;
         <span className="text-brand-500 dark:text-brand-300">{icon}</span>
         {label}
       </dt>
-      <dd className="mt-0.5 truncate text-sm font-semibold text-ink dark:text-white" title={value}>{value}</dd>
+      <dd className="mt-0.5 truncate text-sm font-semibold text-ink dark:text-white" data-tip={value}>{value}</dd>
     </div>
   )
 }

@@ -110,7 +110,7 @@ export default function TextCaseConverter() {
               if (active) setOutput(transformText(event.target.value, active, i18n.language))
             }}
             placeholder={t('toolUi.textPlaceholder')}
-            className="textarea min-h-72 resize-y text-[14px] leading-7"
+            className="textarea min-h-72 resize-none text-[14px] leading-7"
             aria-label={t('common.enterText')}
           />
           <div className="mt-2 flex items-center justify-between text-sm text-muted ">
@@ -155,7 +155,7 @@ export default function TextCaseConverter() {
             value={output}
             readOnly
             placeholder={t('toolUi.resultPlaceholder')}
-            className="textarea min-h-72 resize-y bg-canvas/60 text-[14px] leading-7 dark:bg-white/[0.02]"
+            className="textarea min-h-72 resize-none bg-canvas/60 text-[14px] leading-7 dark:bg-white/[0.02]"
             aria-label={t('common.result')}
           />
         </WorkbenchSection>
