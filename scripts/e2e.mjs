@@ -142,13 +142,17 @@ await test('Command palette keyboard navigation', async () => {
 })
 
 await test('Information pages and 404', async () => {
-  for (const route of ['/privacy', '/security', '/about', '/faq', '/terms', '/this-page-does-not-exist']) {
+  // From the sitemap, so a new page is opened here without editing this test.
+  const sitemap = await (await page.request.get(`${BASE}/sitemap.xml`)).text()
+  const routes = [...sitemap.matchAll(/<loc>([^<]+)/g)].map((match) => new URL(match[1]).pathname).filter((route) => route !== '/' && !route.startsWith('/tools/'))
+  if (routes.length < 5) throw new Error(`only ${routes.length} pages in the sitemap`)
+  for (const route of [...routes, '/this-page-does-not-exist']) {
     await page.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15000 })
     const heading = await page.getByRole('heading', { level: 1 }).innerText()
     if (!heading.trim()) throw new Error(`${route} has no heading`)
   }
-  return '6 routes rendered'
+  return `${routes.length + 1} routes rendered`
 })
 
 await test('Light is the default on a dark system', async () => {
@@ -188,13 +192,13 @@ await test('Custom select, slider and color picker', async () => {
   await page.getByRole('slider', { name: /Bar height/ }).press('ArrowRight')
   await page.getByText('Bar height · 91px').waitFor()
   await page.getByRole('button', { name: /^Foreground/ }).click()
-  await page.getByRole('button', { name: '#2b59c3' }).click()
+  await page.getByRole('button', { name: '#2b5cb8' }).click()
   await page.keyboard.press('Escape')
   const hex = page.getByRole('textbox', { name: /^Foreground/ })
-  if ((await hex.inputValue()) !== '#2b59c3') throw new Error('swatch was not applied')
+  if ((await hex.inputValue()) !== '#2b5cb8') throw new Error('swatch was not applied')
   await hex.fill('#12')
   await hex.blur()
-  if ((await hex.inputValue()) !== '#2b59c3') throw new Error('a half typed color was kept')
+  if ((await hex.inputValue()) !== '#2b5cb8') throw new Error('a half typed color was kept')
   return 'mouse and keyboard'
 })
 

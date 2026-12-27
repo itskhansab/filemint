@@ -88,7 +88,7 @@ export function Checkbox({ checked, onChange, className }: { checked: boolean; o
   )
 }
 
-const swatches = ['#12372a', '#000000', '#2b8257', '#2b59c3', '#cf4b32', '#e2a336', '#b9e4cd', '#ffffff']
+const swatches = ['#12372a', '#000000', '#2b8257', '#2b5cb8', '#cf4a34', '#e2a53a', '#b9e4cd', '#ffffff']
 
 export function ColorField({ label, value, onChange, hint }: { label: string; value: string; onChange: (value: string) => void; hint?: string }) {
   const { t } = useTranslation()

@@ -589,7 +589,7 @@ export async function docxToPdf(
       .filemint-doc table{border-collapse:collapse;width:100%;margin:10pt 0}
       .filemint-doc td,.filemint-doc th{border:1px solid #d5d7de;padding:5pt 7pt;vertical-align:top}
       .filemint-doc img{max-width:100%;height:auto}
-      .filemint-doc a{color:#4f46e5;text-decoration:underline}
+      .filemint-doc a{color:#2b5cb8;text-decoration:underline}
     </style>
     <div class="filemint-doc">${result.value || '<p></p>'}</div>
   `

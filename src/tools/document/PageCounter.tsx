@@ -122,7 +122,7 @@ export default function PageCounter() {
                 <p className="mb-2 text-sm font-semibold text-muted ">{t('common.preview')}</p>
                 <div className="grid min-h-44 place-items-center overflow-hidden rounded-xl bg-white/70 p-2 dark:bg-white/[0.03]">
                   {thumbnail ? (
-                    <img src={thumbnail} alt={t('toolUi.pageNumber', { number: 1 })} className="max-h-52 rounded-md shadow-soft" />
+                    <img src={thumbnail} alt={t('toolUi.pageNumber', { number: 1 })} className="max-h-52 outline outline-line" />
                   ) : thumbnailError ? (
                     <p className="px-3 text-center text-sm text-muted ">{thumbnailError}</p>
                   ) : (

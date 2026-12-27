@@ -37,6 +37,10 @@ npm run test:visual
 
 Visual checks confirm zero horizontal overflow at 375 to 1440px in LTR and RTL.
 
+## Brand
+
+The look, motion and words are fixed. Read [AGENTS.md](AGENTS.md) and the [brand folder](brand/README.md) before you change a page. `npm run check:brand` runs before every build and stops it when the code drifts; `npm run test:brand` proves that the check works.
+
 ## Privacy model
 
 All document processing happens in the browser tab. Files are read into memory, converted with JavaScript/Canvas/WebAssembly libraries and downloaded back to the device. FileMint operates no document upload endpoint and stores only the chosen theme, language and recently used tool slugs in `localStorage`. Passwords used for PDF protection/unlocking are never transmitted or stored.
