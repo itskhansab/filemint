@@ -171,15 +171,17 @@ export function RingHero() {
       promise.current?.style.setProperty('--inside', `${open * 1.5}px`)
       state.raised = { centre, open, gone: Math.hypot(w / 2, Math.max(centre, h - centre)) * 1.3 }
       base = { cy: h - drop - (narrow ? 40 : 34), radius, sheet, open }
-      // The preview sits between the words and the front of the ring, as large as that gap allows.
+      // The preview hangs in the ring's opening. On smaller screens it grows in front of the back of the ring, never into the words above or the caption below.
       const caption = 64
       const bottom = base.cy + drop - sheet * (4 / 3) * near * 1.16 - caption - 12
-      // It hangs inside the ring's opening, clear of the band behind it.
       const band = base.cy - Math.sin(tilt) * radius * (4 / (4 + Math.cos(tilt)))
-      const space = Math.min(bottom - band - 14, 300, h * 0.34)
+      const hole = bottom - band - 14
+      const topEdge = (top.current?.offsetTop ?? 0) + (top.current?.offsetHeight ?? 0)
+      const headroom = bottom - topEdge - 20
+      const space = Math.min(Math.max(hole, h * 0.24), headroom, 300)
       // Without room for a readable sheet, the tool's name stands alone.
       const height = space < 72 ? 0 : space
-      if (preview.current) preview.current.style.display = space < 0 ? 'none' : ''
+      if (preview.current) preview.current.style.display = headroom < 0 ? 'none' : ''
       preview.current?.style.setProperty('--sheet-w', `${height * 0.75}px`)
       preview.current?.style.setProperty('top', `${bottom - height}px`)
     }
