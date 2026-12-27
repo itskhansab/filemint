@@ -21,7 +21,7 @@
     <script>
       try {
         const theme = localStorage.getItem('docuflow-theme')
-        const dark = theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches)
+        const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
         if (dark) document.documentElement.classList.add('dark')
       } catch {}
       // The loader shows only with motion on, and can never outlive five seconds.

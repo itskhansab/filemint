@@ -151,6 +151,17 @@ await test('Information pages and 404', async () => {
   return '6 routes rendered'
 })
 
+await test('Light is the default on a dark system', async () => {
+  const context = await browser.newContext({ colorScheme: 'dark' })
+  const fresh = await context.newPage()
+  await fresh.goto(BASE)
+  await fresh.locator('h1').waitFor()
+  const dark = await fresh.evaluate(() => document.documentElement.classList.contains('dark'))
+  await context.close()
+  if (dark) throw new Error('dark class set on first visit')
+  return 'light'
+})
+
 await test('Dark theme toggle', async () => {
   await page.goto(BASE, { waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: 'Theme' }).click()

@@ -325,7 +325,7 @@ export function RingHero() {
           <h1 className="type-display mx-auto max-w-[16ch] text-[2.6rem] sm:max-w-none sm:text-[clamp(2.9rem,min(5.6vw,9.4vh),5.5rem)]">{t('home.title')}</h1>
           <p className="mx-auto mt-4 max-w-[36em] text-[17px] leading-7 text-balance text-muted sm:mt-5 sm:text-lg">{t('home.subtitle')}</p>
           <form
-            className="pointer-events-auto mx-auto mt-6 flex h-14 max-w-[34rem] items-center gap-1 rounded-leaf bg-soft p-1.5 ps-4 transition-colors focus-within:bg-brand-100 dark:focus-within:bg-surface"
+            className="pointer-events-auto mx-auto mt-6 flex h-15 max-w-[34rem] items-center gap-1 rounded-leaf border-[1.5px] border-muted bg-canvas p-1.5 ps-4 transition-colors hover:border-ink focus-within:border-ink dark:bg-surface"
             onSubmit={(event) => {
               event.preventDefault()
               if (matches?.[0]) navigate(`/tools/${matches[0].slug}`)
@@ -340,14 +340,14 @@ export function RingHero() {
               </>
             ) : (
               <>
-                <Search className="size-5 shrink-0 text-muted" aria-hidden="true" />
+                <Search className="size-5 shrink-0 text-ink" aria-hidden="true" />
                 <input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   aria-label={t('home.searchLabel')}
                   placeholder={t('home.searchPlaceholder')}
                   autoComplete="off"
-                  className="h-full min-w-0 flex-1 bg-transparent px-1.5 text-base outline-none placeholder:text-muted"
+                  className="h-full min-w-0 flex-1 bg-transparent px-1.5 text-base outline-none placeholder:text-ink-soft"
                 />
                 <Button type="button" className="h-11 px-4" onClick={() => fileInput.current?.click()}>
                   <Plus className="max-sm:hidden" />

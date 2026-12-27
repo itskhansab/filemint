@@ -22,7 +22,7 @@ function readPreference(): ThemePreference {
   } catch {
     // Ignore storage access errors.
   }
-  return 'system'
+  return 'light'
 }
 
 function apply(theme: ThemePreference): ResolvedTheme {
